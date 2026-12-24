@@ -8,7 +8,9 @@ That is 0 of 10 decisions in our first two runs. With looser instructions, a thi
 
 ContextCon, theme 7: Show Your Work. Entrant: Mosab. Built with AI (Claude, by Anthropic).
 
-Open `site/index.html`. It needs no server, no account and no network. The first alert it shows, A-503, is from the third run, the one recorded in Meko from the start; the headline is from the first two. In A-503, too, deleting only the original changed nothing.
+**Live page:** https://michnnd.github.io/recall-notice/site/ · **Film (3:18):** [video/recall-notice.mp4](video/recall-notice.mp4) · **Slides:** [deck/recall-notice.pdf](deck/recall-notice.pdf)
+
+Or open `site/index.html` from a copy. It needs no server, no account and no network. The first alert it shows, A-503, is from the third run, the one recorded in Meko from the start; the headline is from the first two. In A-503, too, deleting only the original changed nothing.
 
 ## What we found
 
