@@ -48,6 +48,7 @@ All numbers: [results/RESULTS.md](results/RESULTS.md). What to doubt: [NOTES.md]
 What did not work, or is not there:
 
 - **Corrections did not reach the agents.** After the recall in run 3, only 3 of 8 new look-ups found the correction. No withdrawn note came back, and 7 of 8 alerts were no longer closed, but A-401 was closed again with the correction in view.
+- Once a note is deleted, Meko's own screen for an old decision no longer shows it: for A-503 it lists two of the five memories its log counted. The saved context is what keeps the decision explainable after a recall.
 - The gap list called our questions "weak" both before and after the recall, so it did not notice the difference.
 - The local version offers no `track_token_usage` and no self-learning tools. Token counts are kept in each turn's metadata; on a Meko that has the tool, the code calls it. That call has not been tested.
 - A promoted memory can only be withdrawn over REST, not by an agent's tool.

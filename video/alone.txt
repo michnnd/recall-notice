@@ -1,0 +1,3 @@
+record files in the copy: 0
+notice rebuilt from Meko alone: identical
+A-503 explained from Meko alone: identical
