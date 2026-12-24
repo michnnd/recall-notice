@@ -2,7 +2,7 @@
 
 **Small numbers.** 11 wrong closings in runs 1 and 2 and 8 in run 3, two models from one maker. "0 of 38" is still compatible with a true rate of up to about 9%. In the open check the questions are the same 25 decisions asked again, not new cases.
 
-**Written by its own judge.** The worlds, the answer key, the prompts and the code all come from the same author, an AI. The alerts are short and clean; real ones are not.
+**Written by its own judge.** The worlds, the answer key, the prompts and the code all come from the same author. The alerts are short and clean; real ones are not.
 
 **The first instructions pushed towards the result.** The closer was told not to close an alert that nothing explains, and the shift lead was asked for notes that make similar alerts faster. The third round takes both out. The family result held; "deleting the original changes nothing" fell from 0 of 10 changed to 3 of 7 in run 3. The new verdicts are also milder: "ask the owner" almost every time, often with a harmless guess as the reason.
 

@@ -6,7 +6,7 @@ AI agents on a security alert desk share one memory, kept in [Meko](https://gith
 
 That is 0 of 10 decisions in our first two runs. With looser instructions, a third run changed 3 of 7. Deleting the copies too changed every wrong closing in all three.
 
-ContextCon, theme 7: Show Your Work. Entrant: Mosab. Built with AI (Claude, by Anthropic).
+ContextCon, theme 7: Show Your Work. Entrant: Mosab.
 
 **Live page:** https://michnnd.github.io/recall-notice/site/ · **Film (3:18):** [video/recall-notice.mp4](video/recall-notice.mp4) · **Slides:** [deck/recall-notice.pdf](deck/recall-notice.pdf)
 
