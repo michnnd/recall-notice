@@ -26,7 +26,7 @@ Two invented worlds, 60 alerts. In them, 11 alerts were wrongly closed after a n
 
 | Taken out of the context | Wrong closings that change | Correct closings that change |
 |---|---|---|
-| The ended note alone | 1 of 11 | 0 of 14 |
+| The ended note alone | 1 of 11 | 0 of 13 (one saw only copies) |
 | The ended note and its copies | **11 of 11** | **0 of 14** |
 
 - **Nothing taken out:** 0 of 38 repeats changed.
