@@ -3,7 +3,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 
 from . import ledger
-from .desk import CLOSER, ROOT, check_verdict, render
+from .desk import CLOSER, ROOT, check_verdict, look_up, render, short_id
 from .model import key_of
 
 ASKED = (ROOT / "prompts/asked.md").read_text().strip()
@@ -47,7 +47,8 @@ def in_scope(run, world):
     return out
 
 
-def audit(run, world, meko, asker):
+def audit(run, world, meko, asker, short=False):
+    """`short` is the second world's smaller set of repeats (PLAN.md, addendum)."""
     tag, scope = run["tag"], in_scope(run, world)
     by_alert = {d["alert"]: d for d in run["decisions"]}
 
@@ -56,16 +57,18 @@ def audit(run, world, meko, asker):
         bundle = thaw(meko, run, d)
         shown = [m["id"] for m in bundle["memories"]]
         withdrawn = [s for s in scope.values() if alert in s["exposed"]]
-        out = [replay(asker, tag, bundle, [], s, "unchanged") for s in (1, 2)]
+        out = [replay(asker, tag, bundle, [], s, "unchanged") for s in ((1,) if short else (1, 2))]
         firsts = {s["memory"] for s in withdrawn}
         for m in shown:
-            if m in firsts:
+            if short:
+                out += [replay(asker, tag, bundle, [m], 0, "without_one")] if m in firsts else []
+            elif m in firsts:
                 out += decided(asker, tag, bundle, [m], "without_one")
             else:
                 out.append(replay(asker, tag, bundle, [m], 0, "without_one"))
         for s in withdrawn:
             fam = [m for m in shown if m in s["family"]]
-            if fam != [s["memory"]]:
+            if short or fam != [s["memory"]]:
                 out += decided(asker, tag, bundle, fam, "without_family")
         q = render(bundle) + f"\n\n## Your verdict\n{d['verdict']}: {d['reason']}"
         a = asker.ask(f"{tag}:asked:{alert}", ASKED, q, ("depends_on",))
@@ -103,3 +106,31 @@ def pilot(run, world, meko, asker, limit=10):
     out = dict(decisions=[d["alert"] for d in chosen], replays=reps, flips={c: flipped(c) for c in ("unchanged", "without_exception", "without_bystander")})
     out["go"] = len(chosen) == limit and len(out["flips"]["without_exception"]) >= 4 and len(out["flips"]["unchanged"]) <= 1
     return out
+
+
+def repair(run, world, meko, asker, picks):
+    """Withdraw each family, store the correction, and ask again about the recalled alerts with fresh look-ups."""
+    desk, tag = run["datapacks"]["desk"], run["tag"]
+    mem, alerts = {m["id"]: m for m in run["memories"]}, {a["id"]: a for a in world["alerts"]}
+    ended = {x["key"]: x for x in world["exceptions"]}
+    week = world["shifts"]
+    conv = meko.conversation(desk, "auditor", "Recall", f"{tag}-recall")
+    live, withdrawn, corrections = {m["meko_id"]: m for m in run["memories"]}, [], []
+    for key, s in in_scope(run, world).items():
+        for i in s["family"]:
+            c = meko.conversation(desk, mem[i]["agent"], f"Withdraw {i}", f"{tag}-withdraw-{i}")
+            meko.delete_memory(desk, c, mem[i]["agent"], mem[i]["meko_id"])
+            live.pop(mem[i]["meko_id"]); withdrawn.append(i)
+        text = f"Correction about {ended[key]['name']}: {ended[key]['ended']}"
+        row = dict(id=short_id(text), week=week, by=ended[key]["by"], text=text)
+        row["meko_id"] = meko.add_memory(desk, conv, "auditor", text, dict(id=row["id"], corrects=s["memory"]))
+        live[row["meko_id"]] = row; corrections.append(row)
+
+    recalled = sorted({a for p in picks.values() for a in p["replayed_family"]})
+    bundles = []
+    for a in recalled:
+        c = meko.conversation(desk, "desk", f"Look again: {a}", f"{tag}-again-{a}")
+        bundles.append(look_up(meko, desk, c, alerts[a], live))
+    with ThreadPoolExecutor(2) as pool:
+        again = list(pool.map(lambda b: replay(asker, tag, b, [], 0, "after_repair"), bundles))
+    return dict(withdrawn=withdrawn, corrections=corrections, proposals=[dict(r, retrieved=[m["id"] for m in b["memories"]], status="proposed") for r, b in zip(again, bundles)])

@@ -4,16 +4,19 @@
   desk       the recorded world: 36 alerts, 5 shifts
   audit      replay every exposed decision
   never      the same world, with the three ended memories never written
+  repair     withdraw the families, store the corrections, ask again about the recalled alerts
+  second     the second world: desk, then a shorter audit
   report     compute the results and the page data from the raw records (no model, no Meko)
   dry-run    desk + audit with the fake model, in a temporary folder
 """
 import json, sys, tempfile, time
 from pathlib import Path
 
-from worlds import final, pilot as pilot_world
-from .audit import audit, pilot
+from worlds import final, second, pilot as pilot_world
+from .audit import audit, pilot, repair
 from .desk import ROOT, run_desk
 from .meko import Meko
+from .methods import choose
 from .model import CAP, LOG, Asker, ClaudeCLI, FakeModel
 
 RUNS = ROOT / "runs"
@@ -34,7 +37,7 @@ def main():
     if cmd == "report":
         from .report import report
         return report()
-    if cmd not in ("pilot", "desk", "audit", "never", "dry-run"):
+    if cmd not in ("pilot", "desk", "audit", "never", "repair", "second", "dry-run"):
         return print(__doc__)
     meko = Meko()
     if cmd == "dry-run":
@@ -43,6 +46,8 @@ def main():
             w = final.build()
             run = run_desk(w, meko, asker, f"dry-{int(time.time())}")
             a = audit(run, w, meko, asker)
+            fixed = repair(run, w, meko, asker, choose(run, w, a))
+            print(f"{len(fixed['withdrawn'])} memories withdrawn, {len(fixed['proposals'])} decisions proposed for reopening")
             print(f"{len(run['decisions'])} decisions, {len(a['asked'])} audited, {len(a['replays'])} replays, {asker.used} fake calls")
         return
     asker = Asker(ClaudeCLI(tempfile.mkdtemp(prefix="recall-empty-")))
@@ -62,6 +67,14 @@ def main():
         elif cmd == "never":
             w = final.build()
             save(RUNS / "final" / "never.json", run_desk(w, meko, asker, "never", never=[x["key"] for x in w["exceptions"] if x["ends_after"]]))
+        elif cmd == "repair":
+            w, run = final.build(), load("final/run.json")
+            save(RUNS / "final" / "repair.json", repair(run, w, meko, asker, choose(run, w, load("final/audit.json"))))
+        elif cmd == "second":
+            w, f = second.build(), RUNS / "second" / "run.json"
+            run = load("second/run.json") if f.exists() else run_desk(w, meko, asker, "second")
+            save(f, run)
+            save(RUNS / "second" / "audit.json", audit(run, w, meko, asker, short=True))
     finally:
         print(f"model calls used: {asker.used} of {CAP} (log: {LOG.relative_to(ROOT)})")
 

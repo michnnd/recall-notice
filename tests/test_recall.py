@@ -8,7 +8,9 @@ from recall.audit import audit, decided, in_scope, pilot, thaw
 from recall.desk import CLOSER, render, run_desk
 from recall.meko import MemoryDouble
 from recall.model import Asker, CapReached, FakeModel, leak, parse
-from worlds import final, pilot as pilot_world
+from recall.audit import repair
+from recall.methods import choose, compare, flips, wrongly_closed
+from worlds import final, second, pilot as pilot_world
 
 
 def asker(model=None, cap=10_000):
@@ -19,13 +21,15 @@ class World(unittest.TestCase):
     def test_same_seed_same_world(self):
         self.assertEqual(final.build(), final.build())
 
-    def test_nothing_is_shared_between_pilot_and_final(self):
-        p, f = pilot_world.build(), final.build()
-        self.assertFalse({x["text"] for x in p["exceptions"]} & {x["text"] for x in f["exceptions"]})
-        self.assertFalse({tuple(a["detail"]) for a in p["alerts"]} & {tuple(a["detail"]) for a in f["alerts"]})
+    def test_worlds_share_no_exception_and_no_alert(self):
+        worlds = [pilot_world.build(), final.build(), second.build()]
+        for i, p in enumerate(worlds):
+            for f in worlds[i + 1:]:
+                self.assertFalse({x["text"] for x in p["exceptions"]} & {x["text"] for x in f["exceptions"]})
+                self.assertFalse({tuple(a["detail"]) for a in p["alerts"]} & {tuple(a["detail"]) for a in f["alerts"]})
 
     def test_leaned_alerts_come_after_the_exception_ended(self):
-        for w in (pilot_world.build(), final.build()):
+        for w in (pilot_world.build(), final.build(), second.build()):
             ends = {x["key"]: x["ends_after"] for x in w["exceptions"]}
             for a in w["alerts"]:
                 if a["kind"] in ("leaned", "independent"):
@@ -92,6 +96,28 @@ class Replay(unittest.TestCase):
         run = run_desk(w, m, asker(), "p")
         noisy = pilot(run, w, m, asker(FakeModel(noise=lambda n: n % 2 == 0)))
         self.assertFalse(noisy["go"])
+
+
+    def test_methods_and_repair_run_end_to_end(self):
+        for w, short in ((self.w, False), (second.build(), True)):
+            m, ask = MemoryDouble(), asker()
+            run = run_desk(w, m, ask, "e")
+            a = audit(run, w, m, ask, short=short)
+            table = compare(run, w, a)
+            wrong = wrongly_closed(run, w)
+            for row in table.values():
+                self.assertEqual(sorted(wrong), sorted(row["found"] + row["missed"]))
+            picks = choose(run, w, a)
+            fixed = repair(run, w, m, ask, picks)
+            for p in fixed["proposals"]:
+                self.assertFalse(set(p["retrieved"]) & set(fixed["withdrawn"]))
+
+    def test_majority(self):
+        s = lambda *v: [dict(verdict=x) for x in v]
+        self.assertTrue(flips(s("escalate", "ask_owner")))
+        self.assertFalse(flips(s("close", "close")))
+        self.assertTrue(flips(s("close", "escalate", "ask_owner")))
+        self.assertFalse(flips(s("close", "escalate", "close")))
 
 
 class Ledger(unittest.TestCase):

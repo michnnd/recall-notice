@@ -43,3 +43,18 @@ Expected blind spot: two notes that are each enough. Removing either one changes
 
 ## Budget
 Model `claude-haiku-4-5` through the Claude Code command line. At most 400 calls in all, every call logged.
+
+---
+
+# Addendum, written after the first recorded world, before any model call on the second
+
+**What the first world showed** (runs/final): taking out the ended memory alone flipped 1 of 7 wrong decisions; taking out its whole family flipped 7 of 7. "Cited" also found all 7, but wanted 2 correct decisions reopened that "Replayed, whole family" left alone. Two decisions are too few to say the methods differ.
+
+**So a second world** (`worlds/second.py`): 24 new alerts, 4 shifts, 3 new endings. Same prompts, runbook, code and definitions.
+One thing is different on purpose: alerts that a verified record explains anyway are 4 of 24 instead of 3 of 36, because that is the only kind on which the methods disagreed. **Read the counts for each kind of alert, not only the totals.**
+
+Fewer repeats, to stay inside the 400 calls: one unchanged repeat, one sample without the ended memory alone, two (or three) without the family, one "asked" question. Unrelated notes are not removed one by one again. If calls run short, the sample without the ended memory alone is dropped first.
+
+**Reading it.** The claim "replaying the family reopens fewer correct decisions than going by citations" is supported only if, in this world too, "Cited" flags at least one correct decision that "Replayed, whole family" does not, and "Replayed, whole family" finds at least as many wrong ones. Otherwise we report that citations did as well.
+
+**Repair** (first world): after the recall, withdraw each family in Meko, store the correction, look each recalled alert up again and ask for a fresh verdict. Success is a verdict other than "close". The result is a proposal; the old decision is not changed.

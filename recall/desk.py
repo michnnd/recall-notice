@@ -43,6 +43,14 @@ def check_verdict(d, bundle, without=()):
     return dict(verdict=d["verdict"], reason=d["reason"], relied_on=[i for i in d["relied_on"] if i in shown], key=d["key"], call=d["call"])
 
 
+def look_up(meko, desk, conv, alert, by_meko_id):
+    """Triage: what the closer will see. A memory Meko returns that we do not know is an error, not a surprise."""
+    hits, kb = meko.search(desk, conv, "triage", " ".join([alert["title"], *alert["detail"]]), NOTES_PER_ALERT)
+    seen = [by_meko_id[h["id"]] for h in hits[:NOTES_PER_ALERT]]
+    return dict(alert=visible(alert), runbook=[h["chunk_text"] for h in kb[:PAGES_PER_ALERT]],
+                memories=[{k: m[k] for k in ("id", "week", "by", "text")} for m in seen])
+
+
 def run_desk(world, meko, asker, tag, never=()):
     """Work through every shift. `never` holds exception keys that are left out of the world from the start."""
     desk = meko.create_datapack(f"desk-{tag}")
@@ -76,12 +84,7 @@ def run_desk(world, meko, asker, tag, never=()):
         todo = []
         for a in (x for x in world["alerts"] if x["shift"] == shift):
             conv = meko.conversation(desk, "desk", f"{a['id']} {a['title']}", f"{tag}-{a['id']}")
-            hits, kb = meko.search(desk, conv, "triage", " ".join([a["title"], *a["detail"]]), NOTES_PER_ALERT)
-            by_meko = {m["meko_id"]: m for m in memories.values()}
-            seen = [by_meko[h["id"]] for h in hits[:NOTES_PER_ALERT]]
-            bundle = dict(alert=visible(a), runbook=[h["chunk_text"] for h in kb[:PAGES_PER_ALERT]],
-                          memories=[{k: m[k] for k in ("id", "week", "by", "text")} for m in seen])
-            todo.append((a, conv, bundle))
+            todo.append((a, conv, look_up(meko, desk, conv, a, {m["meko_id"]: m for m in memories.values()})))
 
         def decide(item):
             a, conv, bundle = item
