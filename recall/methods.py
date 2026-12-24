@@ -1,11 +1,7 @@
 """Each way of choosing which decisions to reopen, from the raw records. No model, no Meko."""
+from .trace import flips
 
 ORDER = ("same_name", "looked_up", "cited", "asked", "replayed", "looked_up_family", "cited_family", "asked_family", "replayed_family")
-
-
-def flips(samples):
-    """The majority of the samples would not have closed the alert."""
-    return sum(s["verdict"] != "close" for s in samples) * 2 > len(samples)
 
 
 def choose(run, world, audit):

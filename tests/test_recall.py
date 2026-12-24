@@ -165,7 +165,7 @@ class Record(unittest.TestCase):
             self.assertEqual(text, (report.ROOT / p).read_text(), p)
 
     def test_the_call_cap_held(self):
-        self.assertLessEqual(len((report.RUNS / "calls.jsonl").read_text().splitlines()), 400)
+        self.assertLessEqual(len((report.RUNS / "calls.jsonl").read_text().splitlines()), CAP)
 
     def test_nothing_private_in_the_record(self):
         for p in [*report.RUNS.rglob("*.json*"), *(report.ROOT / "site").glob("*.*"), *report.ROOT.glob("*.md")]:

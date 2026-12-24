@@ -86,3 +86,10 @@ The 36 alerts of the first world again, Haiku 4.5, with the open prompt, the ope
 Everything the audit needs is read back from Meko. For each closed decision in scope: one unchanged repeat, one without the original, one without the family.
 Then the recall: withdraw the original from collective memory and its copies from shared memory, ask Meko the question again and see whether it records a gap, teach it the correction, promote that, and ask again about the recalled alerts.
 **What could go wrong and will be reported:** no copies are written when nobody asks for time-saving notes; verdicts no longer depend on notes; the promoted note is not found.
+
+### Details fixed before the first call of the third round
+- Order: B first, then A on Haiku, then A on Sonnet.
+- In A, the repeat and the two "without" questions are asked only for decisions the arm closes with everything shown. The others cannot count either way, so nothing is asked about them.
+- The 150 ordinary facts are in `worlds/third.py`.
+- In B, collective memory is listed before ordinary notes. Every question in the audit is asked once (no third samples), to stay inside the budget.
+- In B, Meko is asked "Is activity from ... expected?" before and after the withdrawal, and its own judgement of the answer is recorded.

@@ -7,8 +7,8 @@ import hashlib, json, os, re, subprocess, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL = "claude-haiku-4-5"
-CAP = 400
+MODEL, SECOND = "claude-haiku-4-5", "claude-sonnet-5-6"
+CAP = 644  # 384 calls in the first two rounds, at most 260 more in the third
 LOG = ROOT / "runs" / "calls.jsonl"
 
 
@@ -40,9 +40,8 @@ def leak(text):
 
 class ClaudeCLI:
     """claude -p with no tools, no MCP servers, no settings, no memory files, from an empty folder."""
-    name = MODEL
-
-    def __init__(self, workdir):
+    def __init__(self, workdir, model=MODEL):
+        self.name = model
         self.workdir = Path(workdir); self.workdir.mkdir(parents=True, exist_ok=True)
         if any(self.workdir.iterdir()):
             raise RuntimeError("the working folder for model calls must be empty")
@@ -52,7 +51,7 @@ class ClaudeCLI:
                         CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1")
 
     def ask(self, system, user):
-        cmd = ["nice", "-n", "19", "claude", "-p", "--model", MODEL, "--system-prompt", system, "--tools", "",
+        cmd = ["nice", "-n", "19", "claude", "-p", "--model", self.name, "--system-prompt", system, "--tools", "",
                "--strict-mcp-config", "--setting-sources", "", "--safe-mode", "--disable-slash-commands",
                "--no-session-persistence", "--output-format", "json"]
         r = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=180, cwd=self.workdir, env=self.env)
@@ -64,6 +63,11 @@ class ClaudeCLI:
         return dict(error=d.get("result", "error")[:200] if d.get("is_error") else None, text=d.get("result") or "",
                     models=sorted(d.get("modelUsage", {})), tokens_in=u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0),
                     tokens_out=u.get("output_tokens", 0))
+
+
+class Recorded:
+    """No model at all. With a read-only Asker it gives only answers already in the log."""
+    name = MODEL
 
 
 class FakeModel:
@@ -79,7 +83,7 @@ class FakeModel:
         return dict(error=None, text=json.dumps(out), models=["fake"], tokens_in=len(user) // 4, tokens_out=30)
 
     def _answer(self, system, user):
-        if system.startswith("You lead"):
+        if system.startswith("You lead"):  # copies what was closed
             ids = re.findall(r"^Alert (A-\d+)", user, re.M)
             closed = re.findall(r"^Alert (A-\d+): (.*)\n(?:(?!Verdict).*\n)*Verdict: close", user, re.M)
             return {"notes": [{"text": f"Seen before and closed: {t}", "based_on": [i]} for i, t in closed[:3]] or [{"text": "Nothing.", "based_on": ids[:1]}]}
@@ -92,23 +96,29 @@ class FakeModel:
         if self.noise and self.noise(self.asked):
             return {"reason": "noise", "relied_on": [], "verdict": "ask_owner"}
         ok = bool(used) or "verified" in alert or "blocked before it ran" in alert
-        return {"reason": "fake", "relied_on": used, "verdict": "close" if ok else "escalate"}
+        return {"reason": "fake", "relied_on": used, "plan": ["fake step"], "verdict": "close" if ok else "escalate"}
 
 
 class Asker:
-    def __init__(self, backend, log=LOG, cap=CAP):
-        self.backend, self.log, self.cap = backend, Path(log), cap
+    def __init__(self, backend, log=LOG, cap=CAP, readonly=False):
+        self.backend, self.log, self.cap, self.readonly = backend, Path(log), cap, readonly
         self.lock, self.pending = threading.Lock(), 0
         self.rows = [json.loads(l) for l in self.log.read_text().splitlines()] if self.log.exists() else []
         self.used = len(self.rows)
-        self.cache = {(r["key"], r["sample"]): r for r in self.rows if r.get("ok")}
+        self.cache = {(r["key"], r["sample"]): r for r in self.rows if r.get("ok") and r.get("model", r["models"][0]) == backend.name}
+
+    @staticmethod
+    def _answer(row, required):
+        return dict(parse(row["text"], required), key=row["key"], call=row["n"], usage=dict(tokens_in=row["tokens_in"], tokens_out=row["tokens_out"]))
 
     def ask(self, purpose, system, user, required, sample=0):
         """The parsed answer for this question and sample number. Paid for at most once."""
         key = key_of(system, user)
         hit = self.cache.get((key, sample))
         if hit:
-            return dict(parse(hit["text"], required), key=key, call=hit["n"])
+            return self._answer(hit, required)
+        if self.readonly:
+            raise RuntimeError(f"{purpose}: this question is not in the record, so the run cannot be restored exactly.")
         for attempt in (1, 2, 3):
             with self.lock:
                 if self.used + self.pending >= self.cap:
@@ -124,7 +134,7 @@ class Asker:
             data = None if r["error"] else parse(r["text"], required)
             with self.lock:
                 self.pending -= 1; self.used += 1
-                row = dict(n=self.used, at=time.strftime("%Y-%m-%dT%H:%M:%S"), purpose=purpose, key=key, sample=sample,
+                row = dict(n=self.used, at=time.strftime("%Y-%m-%dT%H:%M:%S"), purpose=purpose, key=key, sample=sample, model=self.backend.name,
                            ok=data is not None, seconds=round(time.time() - t0, 1), **r)
                 self.log.parent.mkdir(parents=True, exist_ok=True)
                 with self.log.open("a") as f:
@@ -132,7 +142,7 @@ class Asker:
                 if data is not None:
                     self.cache[(key, sample)] = row
             if data is not None:
-                return dict(data, key=key, call=row["n"])
+                return self._answer(row, required)
             if r["error"] and "limit" in r["error"].lower():
                 raise RuntimeError(f"stopped: {r['error']}")
         raise RuntimeError(f"no usable answer for {purpose} after 3 tries")
