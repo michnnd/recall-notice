@@ -47,7 +47,8 @@ def everything(name, meko, asker, tag, recorded=None, again=None):
     audit(meko, tag, w, asker, style, repeats)
     if style == "strict":
         only_family(meko, tag, asker)
-    recall(meko, tag, w, asker, style, recorded=again)
+    if name != "second":  # the second world was never recalled, so there is nothing recorded to restore
+        recall(meko, tag, w, asker, style, recorded=again)
 
 
 def export(meko, name):
@@ -77,7 +78,11 @@ def main():
         return
     name = args[0] if args else "first"
     if cmd == "restore":
-        everything(name, meko, Asker(Recorded(), cap=10 ** 9, readonly=True), name)
+        from .restore import recorded
+        desk, again = recorded(name, WORLDS[name][1])
+        everything(name, meko, Asker(Recorded(), cap=10 ** 9, readonly=True), name, desk, again)
+        same = [d["meko_log"]["same_today"] for d in from_meko(meko, name)[0]["decisions"]]
+        print(f"{sum(same)} of {len(same)} look-ups came back exactly as recorded; for the others the recorded context was used.")
         print(f"The {name} run is in your Meko. Now try: python3 -m recall explain {name} A-503")
     elif cmd == "explain":
         run, a, _ = from_meko(meko, name)

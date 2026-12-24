@@ -121,13 +121,15 @@ def recall(meko, tag, world, asker, style="strict", recorded=None):
     old = read_audit(meko, run)
     if not old["requests"]:
         raise NoRun(f"The run {tag!r} has not been audited yet.")
-    if old["steps"]:
+    if old["again"]:
         raise RuntimeError(f"The run {tag!r} has already been recalled.")
+    gone = {s["memory"] for s in old["steps"] if s["step"] == "withdraw"}  # a stopped recall carries on; a note can also belong to two families
+    fixed = {s["key"]: s["row"] for s in old["steps"] if s["step"] == "correct"}
     desk, dp, mem = run["datapacks"]["desk"], run["datapacks"]["audit"], {m["id"]: m for m in run["memories"]}
     alerts, week = {a["id"]: a for a in world["alerts"]}, max(d["shift"] for d in run["decisions"])
     here = meko.conversation(desk, "auditor", "Recall", f"{tag}-recall")
     book = meko.conversation(dp, "auditor", "Recall steps", f"{tag}-steps")
-    live = {m["meko_id"]: m for m in run["memories"]}
+    live = {m["meko_id"]: m for m in [*run["memories"], *fixed.values()] if m["id"] not in gone}
 
     def step(kind, what, why="", **data):
         meko.add_turn(dp, book, "auditor", kind, what, reasoning=why, metadata=dict(kind="step", step=kind, data=data), seed=f"{tag}-{kind}-{data.get('memory', '')}")
@@ -139,14 +141,18 @@ def recall(meko, tag, world, asker, style="strict", recorded=None):
 
     for key, s in old["scope"].items():
         r = old["requests"][key]
+        if key in fixed:
+            continue
         before = gap(question[key]) if how["collective"] else None
         for i in s["family"]:
             m = mem[i]
+            if i in gone:
+                continue
             if m.get("collective"):
                 meko.withdraw_collective(desk, m["meko_id"])
             else:
                 meko.delete_memory(desk, meko.conversation(desk, m["agent"], f"Withdraw {i}", f"{tag}-withdraw-{i}"), m["agent"], m["meko_id"])
-            live.pop(m["meko_id"])
+            live.pop(m["meko_id"]); gone.add(i)
             step("withdraw", f"{i} withdrawn from {'collective' if m.get('collective') else 'shared'} memory.", r["ended"], memory=i, collective=bool(m.get("collective")), key=key)
         text = f"Correction about {r['name']}: {r['ended']}"
         row = dict(id=short_id(text), week=week, by=r["by"], text=text)
