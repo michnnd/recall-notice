@@ -124,6 +124,8 @@ python3 -m recall dry-run                    # the whole path with a fake model
 | `recall/opencheck.py`, `recall/robust.py` | the same decisions with open instructions, on two models; the table above |
 | `recall/report.py` | every number, from `runs/` |
 | `worlds/` | the invented alerts and the hidden answer key |
+| `video/recall-notice.mp4` | the film, 4:22, captions and real screens, no sound; `film.cjs` makes it |
+| `deck/recall-notice.pdf` | nine slides; `make.cjs` prints them from `deck.html` |
 | `runs/` | all 615 model calls, and each run as read back from Meko (`runs/meko/`) |
 
 ## Prior work

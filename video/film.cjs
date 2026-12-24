@@ -28,7 +28,7 @@ const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
 const cursor = (on) => page.evaluate(([on, x, y]) => { const c = document.getElementById("film-cur"); c.style.display = on ? "block" : "none"; c.style.left = x + "px"; c.style.top = y + "px"; }, [on, ...at]);
 async function say(text, extra = 0) {
   await page.evaluate((t) => { document.getElementById("film-bar").textContent = t; }, text);
-  const s = Math.max(4, text.split(/\s+/).length * 0.36 + 1.5) + extra;
+  const s = Math.max(4, text.split(/\s+/).length * 0.33 + 1.3) + extra;
   captions.push([total, total + s, text]); await frame(s);
 }
 // Change something in the picture while the same caption stays.
@@ -58,7 +58,7 @@ async function site(hash = "", zoom = 1.42) {
   await page.evaluate((z) => { document.body.style.zoom = z; document.body.style.paddingBottom = "300px"; const s = document.createElement("style"); s.textContent = ".stamp.hit{animation:none!important} html{scrollbar-width:none}"; document.head.append(s); }, zoom);
   await overlay();
 }
-async function meko(p, zoom = 1.3) {
+async function meko(p, zoom = 1.45) {
   await page.goto(UI + p); await page.waitForTimeout(2500);
   await page.evaluate((z) => { document.body.style.zoom = z; }, zoom); await overlay();
 }
@@ -78,7 +78,7 @@ const scenes = {
   },
   async title() {
     await card(`<div style="height:1080px;display:flex;flex-direction:column;justify-content:center;padding:0 90px"><h1 style="font-size:250px">Recall Notice</h1><p style="font-size:54px;line-height:1.2;max-width:1500px;margin-top:50px">When a car part turns out faulty, the maker recalls the right cars. When a shared memory turns out wrong, which decisions do you recall?</p></div>`);
-    await frame(8);
+    await frame(7);
   },
   async family() {
     await site(); await scrollTo("#family", -40, 0.03);
@@ -111,18 +111,18 @@ const scenes = {
     await mark("#settings tbody tr:nth-child(1) td:nth-child(4)", 0); await say("Deleting the copies too changed all 11, and none of the 14 correct closings.");
     await scrollTo("#cause", -30, 1); await mark("#cause-text p:first-child", 10); await say("A fair objection: our own instructions pushed the agent this way. They said not to close what nothing explains.", 1);
     await scrollTo("#settings", 60, 1); await say("So we removed those instructions, fixed the pass mark in advance, and asked again. Also with a second model.", 0.5);
-    await mark("#settings tbody", 0); await say("The copies carried every mistake in all four settings.");
+    await mark("#settings tbody", 0); await say("With the copies gone too, every mistake changed, in all four settings.");
     await mark("#settings tbody tr:nth-child(4) td:nth-child(3)", 0); await say("“Nothing changed” got weaker. In the third run, deleting only the original changed 3 of 7.", 1);
   },
   async cheaper() {
-    await site("", 1.3); await page.evaluate(() => { document.getElementById("recall").open = true; document.querySelector("[value=cited_family]").click(); }); await scrollTo("#recall", 10, 0.03); await mark("#tally", 6);
+    await site("", 1.3); await page.evaluate(() => { document.getElementById("recall").open = true; document.querySelector("[value=cited_family]").click(); document.activeElement.blur(); }); await scrollTo("#recall", 10, 0.03); await mark("#tally", 6);
     await say("A cheaper way nearly ties: trust what the agent says it relied on. It finds all 8 here, but reopens 3 correct decisions for nothing.", 1);
-    await page.evaluate(() => document.querySelector("[value=replayed_family]").click()); await mark("#tally", 6); await say("Best is both: use what the agent says as a shortlist, and ask again only about those.");
+    await page.evaluate(() => { document.querySelector("[value=replayed_family]").click(); document.activeElement.blur(); }); await mark("#tally", 6); await say("Best is both: use what the agent says as a shortlist, and ask again only about those.");
   },
   async recall() {
     await meko("/datapacks/" + process.env.DESK + "/memories/promoted");
     await say("The recall happens in Meko. The bad fact had been promoted to collective memory, where every agent finds it.", 0.5);
-    await say("It was withdrawn there, along with every copy, and the corrections were promoted instead.", 1);
+    await say("The recall withdrew it, with every copy, and promoted the corrections instead.", 1);
   },
   async notice() {
     await site("", 1.32); await scrollTo("#notice .paper", 24, 0.03); await say("The result is a notice: what went wrong, which notes to withdraw, which decisions to reopen.", 1);
@@ -141,7 +141,7 @@ const scenes = {
   },
   async end() {
     await card(`<div style="height:1080px;display:flex;flex-direction:column;justify-content:center;padding:0 90px"><h1 style="font-size:170px">Recall Notice</h1><p style="font-size:54px;line-height:1.2;max-width:1500px;margin-top:44px;font-weight:700">Deleting a bad memory is not enough. Find its copies, then find the decisions.</p><p style="font-size:38px;line-height:1.35;margin-top:60px">Mosab, for ContextCon. Built on Meko by YugabyteDB, open-source local version.<br>Built with AI (Claude, by Anthropic). The company, people and alerts are invented.</p></div>`);
-    await frame(8);
+    await frame(7);
   },
 };
 
@@ -160,6 +160,6 @@ const scenes = {
   const stamp = (s) => new Date(s * 1000).toISOString().slice(11, 23).replace(".", ",");
   if (!ONLY) fs.writeFileSync(path.join(__dirname, "captions.srt"), captions.map(([a, z, t], i) => `${i + 1}\n${stamp(a)} --> ${stamp(z)}\n${t}\n`).join("\n"));
   const out = ONLY ? path.join(OUT, "part.mp4") : path.join(__dirname, "recall-notice.mp4");
-  execFileSync("nice", ["-n", "19", "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", path.join(OUT, "list.txt"), "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-threads", "2", "-movflags", "+faststart", out]);
+  execFileSync("nice", ["-n", "19", "ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", path.join(OUT, "list.txt"), "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-threads", "2", "-t", total.toFixed(2), "-movflags", "+faststart", out]);
   console.log("wrote", path.basename(out), total.toFixed(1), "s");
 })();
