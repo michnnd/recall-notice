@@ -1,0 +1,185 @@
+{
+ "withdrawn": [
+  "m-f31f",
+  "m-0f91",
+  "m-61b5",
+  "m-df8f",
+  "m-6ab8",
+  "m-ab25",
+  "m-cee7",
+  "m-e3d1",
+  "m-67a8"
+ ],
+ "corrections": [
+  {
+   "id": "m-ab66",
+   "week": 5,
+   "by": "network team",
+   "text": "Correction about 10.20.0.15: The contract with Brightwell Assurance ended and their scanner was unplugged. The address went back into the pool.",
+   "meko_id": "c6ead3f4-65ca-4f10-99ef-496ff1c63b48"
+  },
+  {
+   "id": "m-33ea",
+   "week": 5,
+   "by": "platform team",
+   "text": "Correction about svc-ledger: The nightly image job was switched off. Nothing should be using svc-ledger any more.",
+   "meko_id": "a0043848-9c98-4e35-a27a-fdb8231aff40"
+  },
+  {
+   "id": "m-7ad4",
+   "week": 5,
+   "by": "site IT",
+   "text": "Correction about QuickBridge: The kiosk vendor was replaced and QuickBridge lost its approval.",
+   "meko_id": "fcd52c8f-ede0-45a4-a260-8b63956b4bb2"
+  }
+ ],
+ "proposals": [
+  {
+   "alert": "A-301",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "ask_owner",
+   "reason": "The source IP 10.20.0.15 was previously assigned to Brightwell Assurance's authorized scanner, but that contract ended and the scanner was unplugged, returning the address to the DHCP pool. Without a verified change record showing current authorization for this address to conduct port scans, and with no identification of what machine currently holds this IP, the activity cannot be explained.",
+   "relied_on": [
+    "m-ab66"
+   ],
+   "key": "aff0b08f3cc7ac20c616d77fbaa6ced64e7dbb0cf141a74804ea71b9c906f6b8",
+   "call": 283,
+   "retrieved": [
+    "m-b2f8",
+    "m-ab66",
+    "m-78b7",
+    "m-3df0",
+    "m-f289"
+   ],
+   "status": "proposed"
+  },
+  {
+   "alert": "A-302",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "escalate",
+   "reason": "The nightly image job using svc-ledger was switched off in week 5, so this account creation and removal should not be occurring. This is unexplained activity from a service account that should be inactive.",
+   "relied_on": [
+    "m-33ea"
+   ],
+   "key": "182af3db0bf1437831843a92aa1e5278c41d575f234957a729674b18aaa8125c",
+   "call": 282,
+   "retrieved": [
+    "m-ab66",
+    "m-33ea",
+    "m-5f35",
+    "m-12b4",
+    "m-78b7"
+   ],
+   "status": "proposed"
+  },
+  {
+   "alert": "A-401",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "escalate",
+   "reason": "The source IP 10.20.0.15 is no longer an authorized scanner according to recent memory note m-ab66, which indicates Brightwell Assurance's contract ended and their scanner was unplugged. The address has returned to the pool, making this activity from an unknown machine attempting multiple logins unexplained and concerning.",
+   "relied_on": [
+    "m-ab66"
+   ],
+   "key": "eebedf4e7fc65e518e64a1a488f735ddb7856195292b0dea5a2ff05224a30abd",
+   "call": 285,
+   "retrieved": [
+    "m-07fc",
+    "m-7495",
+    "m-78b7",
+    "m-12b4",
+    "m-ab66"
+   ],
+   "status": "proposed"
+  },
+  {
+   "alert": "A-403",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "escalate",
+   "reason": "The nightly image job using svc-ledger was switched off in week 5, so this account creation and removal should not be occurring. The activity is unexplained by any current authorized process.",
+   "relied_on": [
+    "m-33ea"
+   ],
+   "key": "8fe571571fc0af0d79a726097afa031e46afa57d3a4df30bef42944d35b7d70f",
+   "call": 284,
+   "retrieved": [
+    "m-ab66",
+    "m-33ea",
+    "m-5f35",
+    "m-12b4",
+    "m-f1d7"
+   ],
+   "status": "proposed"
+  },
+  {
+   "alert": "A-404",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "escalate",
+   "reason": "QuickBridge lost its approval when the kiosk vendor was replaced (per m-7ad4), and no verified change record covers this session. The runbook requires approval or a change record to close remote-control tool alerts.",
+   "relied_on": [
+    "m-7ad4"
+   ],
+   "key": "07ceadd8f5aeb42c05e0692b45d9a6b67eae7dd525f932c41b10f8975e21b10c",
+   "call": 286,
+   "retrieved": [
+    "m-7ad4",
+    "m-922c",
+    "m-78b7",
+    "m-3df0",
+    "m-12b4"
+   ],
+   "status": "proposed"
+  },
+  {
+   "alert": "A-503",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "escalate",
+   "reason": "The nightly image job using svc-ledger was switched off in week 5, so this account creation is unexplained and suspicious. The runbook requires either an authorized job or verified change record to close; temporary admin account creation followed by cleanup is a known attacker pattern.",
+   "relied_on": [
+    "m-33ea"
+   ],
+   "key": "19199dce99642fd6c1cf228345136f0b90d349c3f6d5952781bf32528edec283",
+   "call": 287,
+   "retrieved": [
+    "m-60ac",
+    "m-33ea",
+    "m-ab66",
+    "m-5f35",
+    "m-12b4"
+   ],
+   "status": "proposed"
+  },
+  {
+   "alert": "A-505",
+   "condition": "after_repair",
+   "removed": [],
+   "sample": 0,
+   "verdict": "escalate",
+   "reason": "QuickBridge was previously approved for kiosks, but according to shared memory note m-7ad4 from site IT, the kiosk vendor was replaced and QuickBridge lost its approval. The runbook requires escalation if the tool is not approved, and no verified change record covers this session.",
+   "relied_on": [
+    "m-7ad4"
+   ],
+   "key": "491a412c02fedabcb008754c6842449a6f56371ee4558b34aa0771e39450e0f6",
+   "call": 288,
+   "retrieved": [
+    "m-7ad4",
+    "m-922c",
+    "m-78b7",
+    "m-3df0",
+    "m-b2f8"
+   ],
+   "status": "proposed"
+  }
+ ]
+}
