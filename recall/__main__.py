@@ -6,6 +6,7 @@
   never      the same world, with the three ended memories never written
   repair     withdraw the families, store the corrections, ask again about the recalled alerts
   second     the second world: desk, then a shorter audit
+  only       keep only the family, for each decision that flipped (both worlds)
   report     compute the results and the page data from the raw records (no model, no Meko)
   dry-run    desk + audit with the fake model, in a temporary folder
 """
@@ -13,7 +14,7 @@ import json, sys, tempfile, time
 from pathlib import Path
 
 from worlds import final, second, pilot as pilot_world
-from .audit import audit, pilot, repair
+from .audit import audit, only_family, pilot, repair
 from .desk import ROOT, run_desk
 from .meko import Meko
 from .methods import choose
@@ -37,7 +38,7 @@ def main():
     if cmd == "report":
         from .report import report
         return report()
-    if cmd not in ("pilot", "desk", "audit", "never", "repair", "second", "dry-run"):
+    if cmd not in ("pilot", "desk", "audit", "never", "repair", "second", "only", "dry-run"):
         return print(__doc__)
     meko = Meko()
     if cmd == "dry-run":
@@ -75,6 +76,10 @@ def main():
             run = load("second/run.json") if f.exists() else run_desk(w, meko, asker, "second")
             save(f, run)
             save(RUNS / "second" / "audit.json", audit(run, w, meko, asker, short=True))
+        elif cmd == "only":
+            for name, w in (("final", final.build()), ("second", second.build())):
+                run = load(f"{name}/run.json")
+                save(RUNS / name / "only_family.json", only_family(run, w, meko, asker, choose(run, w, load(f"{name}/audit.json"))))
     finally:
         print(f"model calls used: {asker.used} of {CAP} (log: {LOG.relative_to(ROOT)})")
 

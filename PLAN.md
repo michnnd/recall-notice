@@ -58,3 +58,9 @@ Fewer repeats, to stay inside the 400 calls: one unchanged repeat, one sample wi
 **Reading it.** The claim "replaying the family reopens fewer correct decisions than going by citations" is supported only if, in this world too, "Cited" flags at least one correct decision that "Replayed, whole family" does not, and "Replayed, whole family" finds at least as many wrong ones. Otherwise we report that citations did as well.
 
 **Repair** (first world): after the recall, withdraw each family in Meko, store the correction, look each recalled alert up again and ask for a fresh verdict. Success is a verdict other than "close". The result is a proposal; the old decision is not changed.
+
+---
+
+# Added after both worlds were read
+
+**One more control: "only the family".** Taking out a family removes up to four of the five notes shown. Perhaps any verdict would change with so little left. So for each decision that flipped, do the opposite: keep the family and take out every other note, one sample each. If the family carried the verdict, the alert is closed again. This control was thought of after the results were known, and is marked so wherever it is reported.

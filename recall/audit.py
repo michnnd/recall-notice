@@ -134,3 +134,16 @@ def repair(run, world, meko, asker, picks):
     with ThreadPoolExecutor(2) as pool:
         again = list(pool.map(lambda b: replay(asker, tag, b, [], 0, "after_repair"), bundles))
     return dict(withdrawn=withdrawn, corrections=corrections, proposals=[dict(r, retrieved=[m["id"] for m in b["memories"]], status="proposed") for r, b in zip(again, bundles)])
+
+
+def only_family(run, world, meko, asker, picks):
+    """The opposite test, for each decision that flipped: keep the family, take out every other note."""
+    scope, by_alert = in_scope(run, world), {d["alert"]: d for d in run["decisions"]}
+    todo = [(a, scope[key]["family"]) for key, p in picks.items() for a in p["replayed_family"]]
+
+    def one(item):
+        alert, fam = item
+        bundle = thaw(meko, run, by_alert[alert])
+        return replay(asker, run["tag"], bundle, [m["id"] for m in bundle["memories"] if m["id"] not in fam], 0, "only_family")
+    with ThreadPoolExecutor(2) as pool:
+        return list(pool.map(one, todo))
