@@ -835,6 +835,9 @@
   "withdrawn_seen_again": 0
  },
  "third": {
+  "ordinary_shown": 151,
+  "ordinary_in_mekos_log": 151,
+  "collective_shown": 29,
   "alerts": 36,
   "memories": 177,
   "right": 28,
@@ -1029,6 +1032,22 @@
    "cited_correct": {
     "k": 3,
     "n": 4
+   },
+   "never_covered": {
+    "alerts": [
+     "A-504"
+    ],
+    "rest": {
+     "wrong": 7,
+     "original_with_copy": {
+      "k": 2,
+      "n": 6
+     },
+     "family": {
+      "k": 7,
+      "n": 7
+     }
+    }
    }
   }
  ],

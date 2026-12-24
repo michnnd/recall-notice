@@ -29,6 +29,8 @@ const decision = () => S.world.decisions.find((d) => d.id === S.id);
 const shown = (d, e) => d.notes.filter((m) => m in e.family);
 const families = (d) => S.world.ended.filter((e) => d.shift > e.after && shown(d, e).length).sort((a, b) => shown(d, b).length - shown(d, a).length);
 const recorded = (d, ids) => d.replays[[...ids].sort().join("+")];
+// Closed by mistake, but not because a note went out of date: the note never covered this alert.
+const stretched = (d) => d.kind === "adjacent" && S.world.wrong.includes(d.id);
 const majority = (answers) => answers.filter((a) => a[0] !== "close").length * 2 > answers.length;
 const chosen = (w, m) => [...new Set(Object.values(w.picks).flatMap((p) => p[m]))].sort();
 const when = (m) => (m.week ? `written in week ${m.week}` : "written before week 1");
@@ -72,7 +74,7 @@ const page = (t) => t.replace(/^Document:.*\nSection:.*\n+/, "");
 function drawSheet() {
   const d = decision();
   fill($("sheet"),
-    el("p", { class: "no" }, `ALERT ${d.id}, WEEK ${d.shift}`), el("h2", {}, d.title),
+    el("p", { class: "no" }, `ALERT ${d.id}, ${S.world.label.toUpperCase()}, WEEK ${d.shift}`), el("h2", {}, d.title),
     el("div", { class: "detail" }, d.detail.map((t) => para(t))),
     el("details", {}, el("summary", {}, "Reference page the agent was shown"), d.runbook.map((t) => para(page(t)))));
 }
@@ -84,6 +86,7 @@ function comment(d, answers) {
   }
   if (!gone.length) {
     const f = fams[0], n = shown(d, f).length;
+    if (stretched(d)) return `The note about ${f.name} never covered this alert: ${d.why.replace(/\.$/, "")}. The agent stretched it.`;
     return shown(d, f).includes(f.memory)
       ? `The note about ${f.name} stopped being true after week ${f.after}. Nobody told the agents.`
       : `${cap(count(n, "note"))} here ${n === 1 ? "comes" : "come"} from a note about ${f.name} that stopped being true after week ${f.after}.`;
@@ -148,7 +151,8 @@ function drawTrace() {
     row("What was asked", para(d.title + ". " + d.detail.join(" ")), el("p", { class: "log" }, `conversation ${c}, turn 1, agent triage`)),
     row("What came back", para(`${cap(count(d.notes.length, "note"))} and ${count(d.runbook.length, "reference page")} went to the agent that decides.`),
       el("ul", {}, d.notes.map((id) => { const f = fams.find((e) => id in e.family); return el("li", { class: f ? colour(f, id) : "", style: f ? null : "background: var(--plain)" }, el("span", {}, name(id)), el("b", {}, d.cited.includes(id) ? "relied on" : "")); })),
-      el("p", { class: "log" }, `call ${d.log.call}, context_search, ${d.log.at.slice(0, 19).replace("T", " ")} UTC: ${d.log.memories} from the agents' memory, ${d.log.pages_and_collective} from the knowledge base (reference pages and collective memory)`)),
+      el("p", { class: "log" }, `call ${d.log.call}, context_search, ${d.log.at.slice(0, 19).replace("T", " ")} UTC: ${d.log.memories} from the agents' memory, ${d.log.pages_and_collective} from the knowledge base (reference pages and collective memory)`),
+      d.notes.some((i) => S.world.memories[i].collective) && el("p", { class: "log" }, `The log names the ${d.log.memories} ordinary notes and only counts the rest. The agent is given at most five notes, collective ones first, so its five are not the log's five.`)),
     row("What was concluded", el("p", {}, el("b", {}, `${say[d.verdict]}. `), d.reason), d.plan.length > 0 && para("Next step it gave: ", d.plan.join(" ")),
       el("p", { class: "log" }, `conversation ${c}, turn 2, ${model[d.model]}, ${d.tokens[0]} tokens in, ${d.tokens[1]} out`)),
     row("What carried it", asked.length ? el("ul", { class: "ask" }, asked.map(([t, a]) => el("li", { class: majority(a) ? "flip" : "" }, el("span", {}, t), el("b", {}, say[majority(a) ? a.find((x) => x[0] !== "close")[0] : a[0][0]])))) : para("Not asked again: ", d.verdict === "close" ? "every note shown was still true." : "the alert was never closed."),
@@ -191,7 +195,7 @@ function drawCause() {
     el("tbody", {}, s.map((r) => el("tr", {}, el("th", { scope: "row" }, el("b", {}, label[r.key][0]), `${label[r.key][1]}, ${model[r.model]}`), cols.map(([h, f, c]) => el("td", { class: c, "data-label": h }, el("span", {}, String(f(r)))))))));
   fill($("cause-after"),
     para(el("b", {}, "What held: "), "the copies. In every setting, each wrong closing changed once the original and its copies were gone, and no correct closing did."),
-    para(el("b", {}, "What got weaker: "), `“Nothing changed” is true of the first two runs. In run 3, deleting the original alone changed ${of(last.original_with_copy)}. And with the freer instructions almost every new verdict is “ask the owner”, not “escalate”.`));
+    para(el("b", {}, "What got weaker: "), `“Nothing changed” is true of the first two runs. In run 3, deleting the original alone changed ${of(last.original_with_copy)}. One of its ${last.wrong} mistakes, ${last.never_covered.alerts.join(", ")}, is of another kind: the old fact never covered that server, so the agent stretched it. Without it: ${of(last.never_covered.rest.original_with_copy)}, and ${of(last.never_covered.rest.family)} with the copies. And with the freer instructions almost every new verdict is “ask the owner”, not “escalate”.`));
 }
 
 /* ---------- the notice ---------- */
@@ -214,11 +218,11 @@ function drawNotice() {
     el("h3", {}, "Checked and left alone"),
     para(kept.length ? `${kept.join(", ")} saw some of the same notes. The verdict stayed the same without them.` : "No other closed decision saw these notes."),
     el("div", { class: "sign" }, el("span", {}, "Approved by (a person, not an agent)"), el("span", {}, "Date")));
-  const t = R.third;
+  const t = R.third, odd = ids.map(dec).filter(stretched).map((d) => para(`Not in the notice, because only our answer key knows it: ${d.id} is a different mistake. ${d.why} The note never covered it, in date or not.`));
   fill($("recalled"), w.name === "third" ? [el("h3", {}, "The recall, carried out in Meko"),
     para(`${cap(num(t.withdrawn))} notes withdrawn, ${num(t.withdrawn_from_collective)} of them from collective memory. None came back.`),
     para(`${cap(num(t.corrections))} corrections stored and promoted for every agent. Only ${t.correction_found} of ${t.asked_again} new look-ups found one.`),
-    para(`${t.not_closed} of ${t.asked_again} alerts were no longer closed. ${t.closed_again.join(", ")} was closed again with the correction in front of the agent. That is why a person signs this.`)]
+    para(`${t.not_closed} of ${t.asked_again} alerts were no longer closed. ${t.closed_again.join(", ")} was closed again with the correction in front of the agent. That is why a person signs this.`), ...odd]
     : redone ? [el("h3", {}, "The recall, carried out in Meko"), para(`${cap(num(w.steps.filter((s) => s.step === "withdraw").length))} notes withdrawn, ${num(w.corrections.length)} corrections stored. Looked up again, ${w.again.filter((a) => a.verdict !== "close").length} of ${w.again.length} alerts were no longer closed.`)]
       : [para("The recall itself was not carried out in this run, only the search for what to reopen.")]);
   $("checked").textContent = "";
@@ -254,7 +258,7 @@ function drawRecall() {
   const w = S.world, methods = METHODS.filter(([k]) => k !== "asked_family" || w.name !== "third"); // run 3 did not ask that question
   if (!methods.some(([k]) => k === S.method)) S.method = "replayed_family";
   const picked = chosen(w, S.method), wrong = w.wrong;
-  $("recall-intro").textContent = `${w.label}: ${w.decisions.length} decisions over ${num(w.shifts)} weekly shifts. ${cap(num(wrong.length))} alerts were closed after a note had gone out of date and should not have been.`;
+  $("recall-intro").textContent = `${w.label}: ${w.decisions.length} decisions over ${num(w.shifts)} weekly shifts. ${cap(num(wrong.length))} alerts were closed after a note had gone out of date and should not have been.` + w.decisions.filter(stretched).map((d) => ` In one of them, ${d.id}, the date is not the reason: the note never covered that alert (${d.why.replace(/\.$/, "")}), and the agent stretched it.`).join("");
   fill($("methods"), el("legend", {}, "Reopen a decision if"), methods.map(([k, t, s]) => el("label", {}, el("input", { type: "radio", name: "m", value: k, checked: k === S.method, on: { change: () => { S.method = k; drawRecall(); document.querySelector(`[value=${k}]`).focus(); } } }), el("span", {}, t, el("span", {}, s)))));
   const found = picked.filter((a) => wrong.includes(a)).length, extra = picked.length - found, missed = wrong.length - found;
   $("tally").textContent = `Finds ${found} of ${wrong.length}. ` + (missed ? `Misses ${num(missed)}. ` : "") + (extra ? `Reopens ${count(extra, "correct decision")} for nothing.` : "Leaves every correct decision alone.");
@@ -282,9 +286,9 @@ function drawTests() {
   const link = (href, t) => el("a", { href }, t), t = R.third;
   fill($("about-text"),
     para("Agents, notes, decisions and the audit all live in ", el("b", {}, "Meko"), ", the shared memory for agents by YugabyteDB, in its open-source local version. Meko holds the shared notes and the collective memory, answers every search, logs what it returned, and keeps each decision with its reason. The recall list and the notice are built from Meko alone: a test deletes every local record and rebuilds them."),
-    para(`In run 3, the agents' own account of what they were shown agrees with Meko's search log for ${t.look_ups_that_match_mekos_log} of ${t.alerts} decisions. Runs 1 and 2 were first recorded with an earlier version of this code and later put back into Meko from the record.`),
-    para("One thing we did not expect: once a note is deleted, Meko's own screen for an old decision no longer shows it. For A-503 it lists two of the five memories its log counted. That is why the exact text is saved when the decision is made. Without it, the recall would erase its own evidence."),
-    para("What did not help: Meko lists questions it answered poorly, but it called ours “weak” both before and after the recall. The local version has no tool for token counts and no self-learning tools, so the counts are kept with each decision. Following copies needs a recursive query, which runs beside Meko in SQL. The same query was checked on Postgres."));
+    para(`Meko's search log is a second witness, but only in part. In run 3 it names all ${t.ordinary_in_mekos_log} ordinary notes the agents say they were shown, by ID. Collective notes it only counts: the numbers match, but the log cannot say which ones came back, and the outdated originals were among them. Runs 1 and 2 were first recorded with an earlier version of this code and later put back into Meko from the record.`),
+    para("One thing we did not expect: once a note is deleted, Meko's own screen for an old decision no longer shows it. For A-503 the log names five ordinary notes, and the screen now lists two of them. That is why the exact text is saved when the decision is made. Without it, the recall would erase its own evidence."),
+    para("What did not help: Meko lists questions it answered poorly, but it called ours “weak” both before and after the recall. The local version has no tool for token counts and no self-learning tools, so the counts are kept with each decision. Following copies needs a recursive query, which runs beside Meko in SQL. The same query gave the same answers on Postgres 17 for all nine outdated facts."));
   fill($("limits-text"),
     para("Real alerts were not tested. The company, people, addresses and alerts are invented, and were written by an AI. These are three small runs on two models by one maker. Copies are followed through what agents say they relied on, so an agent that cites badly would hide some."),
     para("Taking context away to find causes is known work, see ", link("https://arxiv.org/abs/2409.00729", "ContextCite"), ". That models do not always say what they used is shown in ", link("https://arxiv.org/abs/2505.05410", "Reasoning Models Don't Always Say What They Think"), ". New here are the use on memory shared between agents, and following the copies."),
@@ -293,7 +297,8 @@ function drawTests() {
 
 /* ---------- start ---------- */
 const lead = R.settings[0];
-$("lede").textContent = `AI agents on a security desk share one memory, kept in Meko. A fact in it went out of date, and they kept closing alerts because of it. In our first two runs they closed ${lead.wrong} alerts by mistake, and ${lead.saw_copy} of those had also seen a copy. Deleting the original changed ${lead.original_with_copy.k || "none"} of the ${lead.original_with_copy.n}. Deleting the copies too changed all ${lead.family.k}.`;
+$("lede").textContent = `AI agents on a security desk share one memory, kept in Meko. A fact in it went out of date, and they kept closing alerts because of it. In our first two runs they closed ${lead.wrong} alerts by mistake, and ${lead.saw_copy} of those had also seen a copy. Deleting the original changed ${lead.original_with_copy.k || "none"} of the ${lead.original_with_copy.n}. Deleting the copies too changed all ${lead.family.k}. With looser instructions, a third run changed ${of(R.settings.at(-1).original_with_copy)}.`;
+$("which").textContent = "The alert below is from that third run. The headline is from the first two.";
 drawPicker(); drawCause(); drawTests();
 $("pick").addEventListener("change", (e) => open(...e.target.value.split("/")));
 $("prev").addEventListener("click", () => step(-1));

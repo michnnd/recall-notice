@@ -4,9 +4,11 @@
 
 AI agents on a security alert desk share one memory, kept in [Meko](https://github.com/yugabyte/meko). One fact in it goes out of date, nobody tells the agents, and they go on closing alerts because of it. Recall Notice reads Meko's record of every decision, follows the copies of the bad memory, asks each decision again without them, and writes the list of decisions to reopen.
 
+That is 0 of 10 decisions in our first two runs. With looser instructions, a third run changed 3 of 7. Deleting the copies too changed every wrong closing in all three.
+
 ContextCon, theme 7: Show Your Work. Entrant: Mosab. Built with AI (Claude, by Anthropic).
 
-Open `site/index.html`. It needs no server, no account and no network.
+Open `site/index.html`. It needs no server, no account and no network. The first alert it shows, A-503, is from the third run, the one recorded in Meko from the start; the headline is from the first two. In A-503, too, deleting only the original changed nothing.
 
 ## What we found
 
@@ -26,6 +28,8 @@ In the first two runs, 11 alerts were closed by mistake after a fact had gone ou
 | Same decisions, open instructions, Sonnet 5.6 | 11 | 2 of 10 | **11 of 11** | 0 of 14 | 0 of 11 |
 | Run 3, open instructions from the first alert on, Haiku 4.5 | 8 | 3 of 7 | **8 of 8** | 0 of 4 | 0 of 12 |
 
+One of run 3's 8, A-504, is a different kind of mistake. The old fact was about build servers, and this alert is on a finance server that it never covered, so going out of date does not explain it: the agent stretched the fact. Without A-504, run 3 reads 7 closed by mistake, 2 of 6 and 7 of 7.
+
 The copies finding held everywhere. "Deleting the original changes nothing" got weaker in run 3. With open instructions, almost every new verdict is "ask the owner", not "escalate".
 
 **The cheap rival nearly ties.** Going by what the agent says it relied on also finds every wrong closing, for free. It would reopen 4 of 14, 8 of 14, 2 of 14 and 3 of 4 correct ones. Use it as the shortlist and ask again only about those.
@@ -38,7 +42,7 @@ All numbers: [results/RESULTS.md](results/RESULTS.md). What to doubt: [NOTES.md]
 |---|---|
 | Collective memory (`memory_promote`) | The seven standing exceptions are promoted, so every agent finds them. The desk agents find them there; the recall withdraws them there and promotes the corrections |
 | Shared memory (`memory_add`, `context_search`) | The shift lead's notes, among 150 ordinary facts. Each alert is a search over all of it, and over the reference pages |
-| Its own search log | Meko records what each search returned, whatever the agent says. The two accounts agree for 36 of 36 decisions in run 3 |
+| Its own search log | Meko records each search itself, whatever the agent says. Ordinary notes match by ID: all 151 that the desk says it was shown in run 3 are in the log. Collective notes, the outdated originals among them, match only by count, because the log gives a number for them and no IDs |
 | Conversations with `plan` and `reasoning` | One per alert: what was asked, what came back, the verdict and why. One per audit: each question asked again and its answer |
 | Artifacts | The exact text each agent read, stored under its SHA-256. An audit starts by fetching it and proving that it gives back the recorded question |
 | Context gaps | Meko lists questions it answered poorly; the correction is taught there |
@@ -48,11 +52,11 @@ All numbers: [results/RESULTS.md](results/RESULTS.md). What to doubt: [NOTES.md]
 What did not work, or is not there:
 
 - **Corrections did not reach the agents.** After the recall in run 3, only 3 of 8 new look-ups found the correction. No withdrawn note came back, and 7 of 8 alerts were no longer closed, but A-401 was closed again with the correction in view.
-- Once a note is deleted, Meko's own screen for an old decision no longer shows it: for A-503 it lists two of the five memories its log counted. The saved context is what keeps the decision explainable after a recall.
+- Once a note is deleted, Meko's own screen for an old decision no longer shows it: for A-503 the log names five ordinary notes, and the screen now lists two of them. (The original is not among the five; it came separately, from collective memory.) The saved context is what keeps the decision explainable after a recall.
 - The gap list called our questions "weak" both before and after the recall, so it did not notice the difference.
 - The local version offers no `track_token_usage` and no self-learning tools. Token counts are kept in each turn's metadata; on a Meko that has the tool, the code calls it. That call has not been tested.
 - A promoted memory can only be withdrawn over REST, not by an agent's tool.
-- Following copies is a recursive query. The local Meko gives no SQL access, so it runs beside it on SQLite, built from Meko each time (`sql/`). The same files were checked on Postgres 17.
+- Following copies is a recursive query. The local Meko gives no SQL access, so it runs beside it on SQLite, built from Meko each time (`sql/`). `tests/check_postgres.py` runs the same files on a real Postgres and compares: on 17.12, all nine outdated facts of the three runs gave the same copies and the same decisions as SQLite and as the audit in Meko.
 
 ## One decision in two minutes
 
@@ -124,7 +128,7 @@ python3 -m recall dry-run                    # the whole path with a fake model
 | `recall/opencheck.py`, `recall/robust.py` | the same decisions with open instructions, on two models; the table above |
 | `recall/report.py` | every number, from `runs/` |
 | `worlds/` | the invented alerts and the hidden answer key |
-| `video/recall-notice.mp4` | the film, 4:22, captions and real screens, no sound; `film.cjs` makes it |
+| `video/recall-notice.mp4` | the film, 3:18, captions and real screens, no sound; `film.cjs` makes it |
 | `deck/recall-notice.pdf` | nine slides; `make.cjs` prints them from `deck.html` |
 | `runs/` | all 615 model calls, and each run as read back from Meko (`runs/meko/`) |
 

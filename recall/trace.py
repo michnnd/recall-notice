@@ -4,6 +4,7 @@ desk datapack    one conversation per alert (triage turn, closer turn), one per 
 audit datapack   the frozen contexts (artifacts), one conversation per audited decision, one per recall
 
 Two accounts of every look-up are compared: what the desk wrote down, and what Meko's own log says it returned.
+The log names ordinary notes by ID. Collective notes and reference pages it only counts, so for those only the number is compared.
 """
 import json
 

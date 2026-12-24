@@ -8,6 +8,10 @@
 
 **Copies carry other things too.** In run 3 one note repeats three exceptions at once and another mixes svc-ledger with a finance workbook. Withdrawing them removes something true as well.
 
+**One of run 3's 8 wrong closings is of another kind.** A-504 is about fin-app-02, which is not a build server, so the svc-ledger fact never covered it, in date or not. The agent stretched the fact. It is counted because the alert should not have been closed and the replay names what carried it, but "went out of date" does not explain it. Without it run 3 has 7 wrong closings: 2 of 6 changed without the original, 7 of 7 without the family. Runs 1 and 2 have no such case among their 11.
+
+**What Meko's search log does and does not confirm.** It names the ordinary notes a search returned, and all 151 the desk says it was shown in run 3 are there. For collective notes and reference pages it gives only one number. That number matches in 36 of 36 look-ups, but the log cannot confirm which collective notes came back, and the outdated originals were collective. For those the evidence is the desk's own record and the saved text. Meko has a setting, "Keep call contents", that would have stored what each call returned for seven days; it was off during our runs.
+
 **Corrections are the weak part.** In run 3 only 3 of 8 new look-ups found the correction. The recall works because the wrong notes are gone, not because the right one arrived.
 
 **The copies are traced through citations.** A note's parents are the notes cited in the decisions it was based on. If agents cite badly, copies are missed. In these runs every note that names an ended subject was traced, but that is a check by name, and it would not catch a copy that avoids the name.
@@ -26,7 +30,7 @@
 
 **No temperature setting** is available this way, so each question was simply repeated.
 
-**Meko.** Local, open-source version only; nothing here was run on Meko Cloud or its hosted Postgres. The desk and audit datapacks are kept apart by configuration, not by separate keys. No statement is made about Meko's speed or search quality.
+**Meko.** Local, open-source version only; nothing here was run on Meko Cloud or its hosted Postgres. The desk and audit datapacks are kept apart by configuration, not by separate keys. The copy-following SQL was checked on a separate local Postgres 17.12, not on a Postgres inside Meko. No statement is made about Meko's speed or search quality.
 
 **Runs 1 and 2 were recorded before the audit lived in Meko.** They were put back into Meko later from the record, without asking a model. Their searches were run again; 18 of 36 and 18 of 24 came back exactly the same, and for the others the recorded context was used. A test checks that what Meko now holds equals the first record. Run 3 was recorded in Meko directly.
 

@@ -1,4 +1,4 @@
-// The film: real screens of the page and of Meko's own web UI, with captions. No sound.
+// The film: real screens of the page and of Meko's own web UI, enlarged, with captions. No sound.
 // Needs: Playwright (PLAYWRIGHT=path), ffmpeg, and a local Meko that holds the third run with its web UI on (MEKO_UI=http://127.0.0.1:7791).
 // node video/film.cjs <empty folder for frames>
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, ".."), OUT = process.argv[2], UI = process.
 const font = (n) => fs.readFileSync(path.join(ROOT, "site/fonts", n)).toString("base64");
 const F4 = font("archivo-narrow-latin-400-normal.woff2"), F7 = font("archivo-narrow-latin-700-normal.woff2");
 const FPS = 30, W = 1920, H = 1080, BAR = 156;
-const list = []; let n = 0, page, at = [W * 0.62, 500], total = 0, scene = 0;
+const list = []; let n = 0, page, at = [W * 0.62, 500], total = 0;
 const captions = [];
 
 async function frame(seconds) {
@@ -26,26 +26,29 @@ async function overlay() {
 }
 const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
 const cursor = (on) => page.evaluate(([on, x, y]) => { const c = document.getElementById("film-cur"); c.style.display = on ? "block" : "none"; c.style.left = x + "px"; c.style.top = y + "px"; }, [on, ...at]);
-async function say(text, extra = 0) {
-  await page.evaluate((t) => { document.getElementById("film-bar").textContent = t; }, text);
-  const s = Math.max(4, text.split(/\s+/).length * 0.33 + 1.3) + extra;
-  captions.push([total, total + s, text]); await frame(s);
+async function mark(...sels) {
+  await page.evaluate(([sels, pad]) => {
+    const m = document.getElementById("film-mark"), es = sels.flatMap((s) => (s ? [...document.querySelectorAll(s)] : []));
+    if (!es.length) { m.style.display = "none"; return; }
+    const r = es.map((e) => e.getBoundingClientRect()), l = Math.min(...r.map((x) => x.left)) - pad, t = Math.min(...r.map((x) => x.top)) - pad;
+    Object.assign(m.style, { display: "block", left: l + "px", top: t + "px", width: Math.max(...r.map((x) => x.right)) + pad - l + "px", height: Math.max(...r.map((x) => x.bottom)) + pad - t + "px" });
+  }, [sels, 10]);
 }
-// Change something in the picture while the same caption stays.
-async function hold(s) { captions.length && (captions[captions.length - 1][1] = total + s); await frame(s); }
-async function mark(sel, pad = 8) {
-  await page.evaluate(([sel, pad]) => {
-    const m = document.getElementById("film-mark"), e = typeof sel === "string" ? document.querySelector(sel) : null;
-    if (!e) { m.style.display = "none"; return; }
-    const r = e.getBoundingClientRect(); Object.assign(m.style, { display: "block", left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + 2 * pad + "px", height: r.height + 2 * pad + "px" });
-  }, [sel, pad]);
-}
-async function scrollTo(sel, top = 40, seconds = 1.2) {
+// The camera: move and enlarge the page so that these elements fill the picture above the caption. The text is drawn again at that size.
+let cam = [1, 0, 0];
+const put = ([k, x, y]) => page.evaluate(([k, x, y]) => { document.body.style.transformOrigin = "0 0"; document.body.style.transform = `translate(${x}px, ${y}px) scale(${k})`; }, [k, x, y]);
+async function look(sels, { seconds = 0.8, max = 2.7, top = false } = {}) {
   await mark(null);
-  const [a, b] = await page.evaluate(([sel, top]) => { const s = document.scrollingElement; const e = typeof sel === "string" ? document.querySelector(sel).getBoundingClientRect().top + s.scrollTop - top : sel; return [s.scrollTop, Math.max(0, Math.min(e, s.scrollHeight - innerHeight))]; }, [sel, top]);
-  const k = Math.round(seconds * FPS);
-  for (let i = 1; i <= k; i++) { await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), a + (b - a) * ease(i / k)); await frame(1 / FPS); }
-  if (captions.length) captions[captions.length - 1][1] = total;
+  const box = await page.evaluate(([sels, [k, x, y]]) => {
+    const r = sels.flatMap((s) => [...document.querySelectorAll(s)]).map((e) => e.getBoundingClientRect());
+    const l = Math.min(...r.map((x) => x.left)), t = Math.min(...r.map((x) => x.top));
+    return [(l - x) / k, (t - y) / k, (Math.max(...r.map((x) => x.right)) - l) / k, (Math.max(...r.map((x) => x.bottom)) - t) / k];
+  }, [[sels].flat(), cam]);
+  const [l, t, w, h] = box, VH = H - BAR, k = Math.min(max, (W - 120) / w, top ? 99 : (VH - 70) / h);
+  const to = [k, (W - w * k) / 2 - l * k, (top ? 40 : (VH - h * k) / 2) - t * k], from = cam, steps = Math.round(seconds * 24);
+  for (let i = 1; i <= steps; i++) { cam = [0, 1, 2].map((j) => from[j] + (to[j] - from[j]) * ease(i / steps)); await put(cam); await frame(1 / 24); }
+  cam = to; await put(cam); if (captions.length && steps) captions[captions.length - 1][1] = total;
+  return k;
 }
 async function click(sel) {
   const h = page.locator(sel).first(), b = await h.boundingBox(), from = [...at], to = [b.x + b.width * 0.6, b.y + b.height * 0.55];
@@ -53,95 +56,112 @@ async function click(sel) {
   await frame(0.25); await h.evaluate((e) => e.click()); await page.waitForTimeout(400);
   if (captions.length) captions[captions.length - 1][1] = total;
 }
-async function site(hash = "", zoom = 1.42) {
-  await page.goto("about:blank"); await page.goto("file://" + ROOT + "/site/index.html" + hash); await page.waitForTimeout(300);
-  await page.evaluate((z) => { document.body.style.zoom = z; document.body.style.paddingBottom = "300px"; const s = document.createElement("style"); s.textContent = ".stamp.hit{animation:none!important} html{scrollbar-width:none}"; document.head.append(s); }, zoom);
-  await overlay();
+async function ready(hash, css) {
+  await page.goto("about:blank"); await page.goto(hash); cam = [1, 0, 0];
+  await page.addStyleTag({ content: "html,body{overflow:visible!important} html{overflow:hidden!important;scrollbar-width:none} .stamp.hit{animation:none!important} .left{position:static!important} " + (css || "") });
 }
-async function meko(p, zoom = 1.45) {
-  await page.goto(UI + p); await page.waitForTimeout(2500);
-  await page.evaluate((z) => { document.body.style.zoom = z; }, zoom); await overlay();
-}
+async function site(css) { await ready("file://" + ROOT + "/site/index.html", css); await page.waitForTimeout(300); await overlay(); }
+async function meko(p, css) { await ready(UI + p, css); await page.waitForTimeout(2500); await overlay(); }
 async function card(html) {
-  await page.goto("about:blank"); await page.goto("file://" + ROOT + "/site/index.html"); await page.evaluate((h) => { document.body.innerHTML = h; }, html); await overlay();
+  await ready("file://" + ROOT + "/site/index.html"); await page.evaluate((h) => { document.body.innerHTML = h; }, html); await overlay();
   await page.evaluate(() => { document.getElementById("film-bar").style.display = "none"; }); await page.waitForTimeout(200);
 }
 
+// One shot: a caption, what the camera goes to, and what is framed in red once it is there.
+async function shot(text, sels, { box, extra = 0, ...how } = {}) {
+  await page.evaluate((t) => { document.getElementById("film-bar").textContent = t; }, text);
+  const from = total, read = Math.max(3.6, text.split(/\s+/).length * 0.35 + 1.3) + extra;
+  captions.push([from, 0, text]);
+  if (sels) { await cursor(false); await look(sels, how); } else await mark(null);
+  if (box) await mark(...[box].flat());
+  await frame(Math.max(1.8, from + read - total)); captions[captions.length - 1][1] = total;
+}
+const cut = { seconds: 0 };
+// In Meko the column is made narrower, so that its text can be shown larger. Nothing else on its screen is changed.
+const NARROW = "main{overflow:visible!important;width:1000px!important;flex:none!important;height:auto!important} *:has(main){overflow:visible!important}";
+// The table with larger letters.
+const TABLE = "#settings thead th,#settings tbody th{font-size:1.4rem!important} #settings td{font-size:1.9rem!important} #settings tbody th{width:23rem;max-width:23rem!important} #settings th,#settings td{padding:.7rem .6rem .7rem 1rem!important}";
+const row = (n, c) => `#settings tbody tr:nth-child(${n})` + (c ? ` td:nth-child(${c})` : "");
+
 const scenes = {
   async wrong() {
-    await site(); await scrollTo("#desk .table", 24, 0.03);
-    await say("Week 5 on a security desk run by AI agents. A new administrator account appears on three servers.");
-    await mark("#outcome .stamp"); await say("The agent closes the alert. That was a mistake: the job behind this account had been switched off, and someone else was using it.");
-    await mark("#slips li:first-child", 2); await say("The agent was not careless. The shared memory said this was expected. It used to be true.");
-    await mark(null); await say("So we delete the outdated note, and ask the agent the same question again.", -1.5); await click("#moves button:nth-child(1)");
-    await mark("#outcome .stamp"); await say("Still closed.", -0.5); await mark("#slips li:nth-child(2)", 2); await say("We deleted the bad memory. Nothing changed. It had already been copied.", 1);
+    await site();
+    await shot("Week 5 on a security desk run by AI agents. A new administrator account appears on three servers.", "#sheet", cut);
+    await shot("The agent closes the alert. A mistake: the job behind this account had been switched off, and someone else was using it.", ["#outcome", "#moves"], { box: "#outcome .stamp" });
+    await shot("The shared memory said this was expected. It used to be true.", ".notes h2, #slips li:nth-child(1)");
+    await shot("So we delete the outdated note, and ask the same question again.", ["#outcome", "#moves"], { extra: -1 }); await click("#moves button:nth-child(1)");
+    await shot("Still closed.", null, { box: "#outcome .stamp", extra: -0.6 });
+    await shot("We deleted the bad memory. Nothing changed. It had already been copied.", ["#slips li:nth-child(1)", "#slips li:nth-child(2)"], { extra: 0.8 });
   },
   async title() {
-    await card(`<div style="height:1080px;display:flex;flex-direction:column;justify-content:center;padding:0 90px"><h1 style="font-size:250px">Recall Notice</h1><p style="font-size:54px;line-height:1.2;max-width:1500px;margin-top:50px">When a car part turns out faulty, the maker recalls the right cars. When a shared memory turns out wrong, which decisions do you recall?</p></div>`);
-    await frame(7);
+    await card(`<div style="height:1080px;display:flex;flex-direction:column;justify-content:center;padding:0 90px"><h1 style="font-size:250px">Recall Notice</h1><p style="font-size:58px;line-height:1.2;max-width:1560px;margin-top:50px">When a car part turns out faulty, the maker recalls the right cars. When a shared memory turns out wrong, which decisions do you recall?</p></div>`);
+    await frame(6.5);
   },
   async family() {
-    await site(); await scrollTo("#family", -40, 0.03);
-    await say("After each shift, the shift lead writes notes for the next one. Nobody asked for copies."); await scrollTo("#chain", 30, 1.6);
-    await say("But each new note rests on alerts that were closed because of an older note."); await scrollTo("#chain li:nth-child(4)", 60, 1.6);
-    await say("One note became five. The same fact, in new words, with a new date and a new author.", 1);
+    await site(".chain li{margin-left:calc(var(--g) * 1.2rem)!important}");
+    await shot("After each shift, a lead writes notes for the next one. Each new note rests on alerts closed because of an older note.", ["#chain li:nth-child(1) > *", "#chain li:nth-child(2) > *"], cut);
+    await shot("One note became five: the same fact in new words, with a new date and a new author.", ["#chain li:nth-child(5) > *", "#chain li:nth-child(6) > *"], { extra: 0.5 });
   },
   async meko() {
-    await meko("/datapacks/" + process.env.DESK + "/conversations/" + process.env.CONV);
-    await say("The agents, their notes and their decisions live in Meko, a shared memory for agents. This is Meko's own screen for that alert.", 1);
-    await page.evaluate(() => [...document.querySelectorAll("button")].filter((b) => /Decision trace/.test(b.textContent))[0].click()); await page.waitForTimeout(700);
-    await say("Meko logged the search: five memories came back. Its screen shows only two today, because the recall later deleted the other three.", 1.5);
-    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].filter((b) => /Decision trace/.test(b.textContent))[1]; b.click(); }); await page.waitForTimeout(700);
-    await page.evaluate(() => { const b = [...document.querySelectorAll("button")].filter((b) => /Decision trace/.test(b.textContent))[1]; b.scrollIntoView({ block: "center", behavior: "instant" }); }); await page.waitForTimeout(200);
-    await say("So the exact text the agent read is saved as well, next to its verdict and its reason.", 2);
+    await meko("/datapacks/" + process.env.DESK + "/conversations/" + process.env.CONV, NARROW);
+    await page.evaluate(() => {
+      const traces = [...document.querySelectorAll("button")].filter((b) => /Decision trace/.test(b.textContent)); traces.forEach((b) => b.click());
+      const [a, b] = document.querySelectorAll("[id^=turn-]"); a.id = "turn1"; b.id = "turn2";
+    });
+    await page.waitForTimeout(700);
+    await page.evaluate(() => {
+      const name = (e, n) => e.setAttribute("data-film", n), search = [...turn1.querySelectorAll("button")].find((b) => /context_search/.test(b.textContent));
+      name(search, "search"); name(search.closest("section"), "looked"); name(turn1.querySelector("ol"), "left"); name(turn1.children[1], "asked");
+      const read = turn2.children[1], agent = turn2.children[2]; name(read, "read"); name(agent, "agent"); name([...turn2.querySelectorAll("section")][1], "why");
+    });
+    await shot("The agents keep their shared memory in Meko. This is its own screen for that alert.", ["main h2", "[data-film=asked]"], { ...cut, max: 2 });
+    await shot("Its log names five ordinary notes: three copies and two others. The original came separately, from collective memory.", "[data-film=looked]", { box: "[data-film=search]", max: 2 });
+    await shot("The recall later deleted the copies, so two are left.", null, { box: "[data-film=left] li span" });
+    await shot("So we also save the exact text the agent read, original included.", ["[data-film=read]", "[data-film=agent]"], { max: 2 });
   },
   async trace() {
-    await site(); await scrollTo("#trace", -40, 0.03); await say("Here is the same trace on one page. What was asked, what came back, what was concluded.", 1);
-    await scrollTo("#walk > li:nth-child(4)", 480, 1.4); await mark("#walk > li:nth-child(4)", 6);
-    await say("A trace shows what the agent saw. It does not show which note changed its answer. That is the last step, and it takes asking again.", 1);
+    await site("#walk{width:46rem} .walk > li{grid-template-columns:9rem minmax(0,1fr)!important} #trace{margin-bottom:20rem}");
+    await shot("A trace shows what the agent saw, not which note changed its answer. For that, you have to ask again.", "#walk > li:nth-child(4)", { ...cut, max: 2.2 });
   },
   async flip() {
-    await site(); await scrollTo("#desk .table", 24, 0.03); await say("This time, take away the original and its three copies.", -1); await click("#moves button:nth-child(2)");
-    await mark("#outcome .stamp"); await say("Now the verdict changes: ask the owner. This decision goes on the recall list.", 1);
+    await site();
+    await shot("So take away the original and its three copies.", ["#outcome", "#moves"], { ...cut, extra: -0.8 }); await click("#moves button:nth-child(2)");
+    await shot("Now the verdict changes: ask the owner. This decision goes on the recall list.", null, { box: "#outcome .stamp" });
   },
   async numbers() {
-    await site("", 1.32); await scrollTo("#settings", 60, 0.03); await mark("#settings tbody tr:nth-child(1)", 0);
-    await say("Our first two runs: 11 alerts closed by mistake, and 10 of those had also seen a copy.", 0.5);
-    await mark("#settings tbody tr:nth-child(1) td:nth-child(3)", 0); await say("Deleting the original changed none of the 10.");
-    await mark("#settings tbody tr:nth-child(1) td:nth-child(4)", 0); await say("Deleting the copies too changed all 11, and none of the 14 correct closings.");
-    await scrollTo("#cause", -30, 1); await mark("#cause-text p:first-child", 10); await say("A fair objection: our own instructions pushed the agent this way. They said not to close what nothing explains.", 1);
-    await scrollTo("#settings", 60, 1); await say("So we removed those instructions, fixed the pass mark in advance, and asked again. Also with a second model.", 0.5);
-    await mark("#settings tbody", 0); await say("With the copies gone too, every mistake changed, in all four settings.");
-    await mark("#settings tbody tr:nth-child(4) td:nth-child(3)", 0); await say("“Nothing changed” got weaker. In the third run, deleting only the original changed 3 of 7.", 1);
+    await site(TABLE);
+    await shot("That alert is from our third run. In the first two, 11 alerts were closed by mistake, and 10 had also seen a copy.", ["#settings thead", row(1), row(2)], { ...cut, box: row(1, 2) });
+    await shot("Deleting the original changed none of the 10. Deleting the copies too changed all 11.", null, { box: [row(1, 3), row(1, 4)] });
+    await shot("Our own instructions invited this. So we took them out, and tried a second model too.", "#settings", { max: 1.7 });
+    await shot("Without the copies, every mistake still changed. But in the third run, deleting only the original changed 3 of 7.", null, { box: row(4, 3) });
   },
   async cheaper() {
-    await site("", 1.3); await page.evaluate(() => { document.getElementById("recall").open = true; document.querySelector("[value=cited_family]").click(); document.activeElement.blur(); }); await scrollTo("#recall", 10, 0.03); await mark("#tally", 6);
-    await say("A cheaper way nearly ties: trust what the agent says it relied on. It finds all 8 here, but reopens 3 correct decisions for nothing.", 1);
-    await page.evaluate(() => { document.querySelector("[value=replayed_family]").click(); document.activeElement.blur(); }); await mark("#tally", 6); await say("Best is both: use what the agent says as a shortlist, and ask again only about those.");
+    await site(".recall-cols{grid-template-columns:17.5rem 34rem!important} .weeks{grid-template-columns:repeat(5,1fr)}"); await page.evaluate(() => { document.getElementById("recall").open = true; document.querySelector("[value=cited_family]").click(); document.activeElement.blur(); scrollTo(0, 0); });
+    await page.evaluate(() => { [...document.querySelectorAll(".ticket")].find((t) => /A-504/.test(t.textContent)).id = "t504"; document.querySelector("[value=cited_family]").closest("label").id = "cited"; });
+    await shot("A cheaper way nearly ties: trust what the agent says it relied on. Use that as a shortlist, and ask again only about those.", ["#cited", "#tally"], { ...cut, box: "#tally" });
+    await shot("One of that run's 8 mistakes, A-504, is different: the old fact never covered that server. The agent stretched it.", ["#t504", ".weeks > div:nth-child(4) .ticket:nth-of-type(4)"], { box: "#t504", max: 2.7 });
   },
   async recall() {
-    await meko("/datapacks/" + process.env.DESK + "/memories/promoted");
-    await say("The recall happens in Meko. The bad fact had been promoted to collective memory, where every agent finds it.", 0.5);
-    await say("The recall withdrew it, with every copy, and promoted the corrections instead.", 1);
+    await meko("/datapacks/" + process.env.DESK + "/memories/promoted", NARROW);
+    await page.evaluate(() => { const r = [...document.querySelectorAll("main p")].filter((p) => /./.test(p.textContent)); r.filter((p) => /^Correction/.test(p.textContent)).forEach((p) => p.parentElement.setAttribute("data-film", "fix")); r.slice(-1)[0].closest(".divide-y").setAttribute("data-film", "list"); });
+    await shot("The bad facts were shared with every agent. The recall withdrew them and their copies, and promoted corrections.", "[data-film=list]", { ...cut, box: "[data-film=fix]", max: 2 });
   },
   async notice() {
-    await site("", 1.32); await scrollTo("#notice .paper", 24, 0.03); await say("The result is a notice: what went wrong, which notes to withdraw, which decisions to reopen.", 1);
-    await scrollTo("#paper .sign", 760, 1.2); await say("A person signs it. The program never changes a decision.");
-    await scrollTo("#notice", -10, 1); await mark("#recalled", 14); await say("What did not work: only 3 of 8 new searches found the correction, and one alert was closed by mistake again.", 1.5);
+    await site("#notice{grid-template-columns:46rem 22rem!important} .paper{padding:1.6rem!important} #notice{margin-bottom:30rem}");
+    await shot("The result is a notice: what went wrong, what to withdraw, which decisions to reopen.", [".paper .band", ".paper table tbody tr:nth-child(1)"], { ...cut, max: 2.3 });
+    await shot("A person signs it. The program never changes a decision.", ".paper .sign", { max: 2.3 });
+    await page.evaluate(() => { const [a, b, c] = document.querySelectorAll("#recalled p"); b.id = "r2"; c.id = "r3"; });
+    await shot("What did not work: only 3 of 8 new searches found the correction, and one alert was closed by mistake again.", ["#r2", "#r3"], { max: 2.7, extra: 0.3 });
   },
   async alone() {
     const t = fs.readFileSync(path.join(__dirname, "alone.txt"), "utf8").trim();
-    await card(`<pre style="margin:0;height:924px;padding:90px;background:#fff;font:400 38px/1.7 'Courier Prime';white-space:pre-wrap"><b>$ python3 tests/check_meko_alone.py</b>\n\n${t}</pre>`);
+    await card(`<pre style="margin:0;height:924px;padding:150px 90px;background:#fff;font:400 54px/1.7 'Courier Prime';white-space:pre-wrap"><b>$ python3 tests/check_meko_alone.py</b>\n\n${t}</pre>`);
     await page.evaluate(() => { document.getElementById("film-bar").style.display = "flex"; });
-    await say("Is Meko really the source? We copied the project without any record, and rebuilt the notice from Meko alone. It is identical.", 0.5);
-  },
-  async limits() {
-    await site("", 1.42); await page.evaluate(() => { document.getElementById("limits").open = true; }); await scrollTo("#limits", 40, 0.03); await mark("#limits-text p:first-child", 8);
-    await say("The limits: invented alerts, small numbers, two models from one maker. Every answer in the project is recorded, so you can check it.", 1);
+    await shot("We removed every record from a copy of the project, and rebuilt the notice from Meko alone. Identical.");
   },
   async end() {
-    await card(`<div style="height:1080px;display:flex;flex-direction:column;justify-content:center;padding:0 90px"><h1 style="font-size:170px">Recall Notice</h1><p style="font-size:54px;line-height:1.2;max-width:1500px;margin-top:44px;font-weight:700">Deleting a bad memory is not enough. Find its copies, then find the decisions.</p><p style="font-size:38px;line-height:1.35;margin-top:60px">Mosab, for ContextCon. Built on Meko by YugabyteDB, open-source local version.<br>Built with AI (Claude, by Anthropic). The company, people and alerts are invented.</p></div>`);
-    await frame(7);
+    await card(`<div style="height:1080px;display:flex;flex-direction:column;justify-content:center;padding:0 90px"><h1 style="font-size:170px">Recall Notice</h1><p style="font-size:58px;line-height:1.2;max-width:1560px;margin-top:44px;font-weight:700">Deleting a bad memory is not enough. Find its copies, then find the decisions.</p><p style="font-size:42px;line-height:1.35;margin-top:56px;max-width:1650px">The limits: invented company and alerts, small numbers, two models from one maker.</p><p style="font-size:42px;line-height:1.35;margin-top:30px;max-width:1650px">Mosab, for ContextCon. Built on Meko by YugabyteDB, open-source local version.<br>Built with AI (Claude, by Anthropic).</p></div>`);
+    await frame(8.5);
   },
 };
 
@@ -152,7 +172,7 @@ const scenes = {
   page = await c.newPage();
   for (const [name, run] of Object.entries(scenes)) {
     if (ONLY && !ONLY.includes(name)) continue;
-    const t = total; await run(); await cursor(false).catch(() => {}); at = [W * 0.62, 500];
+    const t = total; await run(); at = [W * 0.62, 500];
     console.log(name, t.toFixed(1), "to", total.toFixed(1), "frames", n);
   }
   await b.close();

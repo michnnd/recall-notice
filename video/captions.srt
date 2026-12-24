@@ -1,127 +1,103 @@
 1
-00:00:00,033 --> 00:00:07,273
+00:00:00,000 --> 00:00:07,600
 Week 5 on a security desk run by AI agents. A new administrator account appears on three servers.
 
 2
-00:00:07,273 --> 00:00:16,493
-The agent closes the alert. That was a mistake: the job behind this account had been switched off, and someone else was using it.
+00:00:07,600 --> 00:00:16,600
+The agent closes the alert. A mistake: the job behind this account had been switched off, and someone else was using it.
 
 3
-00:00:16,493 --> 00:00:23,403
-The agent was not careless. The shared memory said this was expected. It used to be true.
+00:00:16,600 --> 00:00:22,100
+The shared memory said this was expected. It used to be true.
 
 4
-00:00:23,403 --> 00:00:28,740
-So we delete the outdated note, and ask the agent the same question again.
+00:00:22,100 --> 00:00:27,516
+So we delete the outdated note, and ask the same question again.
 
 5
-00:00:28,740 --> 00:00:32,240
+00:00:27,516 --> 00:00:30,516
 Still closed.
 
 6
-00:00:32,240 --> 00:00:45,533
+00:00:30,516 --> 00:00:36,816
 We deleted the bad memory. Nothing changed. It had already been copied.
 
 7
-00:00:45,533 --> 00:00:53,713
-After each shift, the shift lead writes notes for the next one. Nobody asked for copies.
+00:00:43,316 --> 00:00:52,666
+After each shift, a lead writes notes for the next one. Each new note rests on alerts closed because of an older note.
 
 8
-00:00:53,713 --> 00:01:01,563
-But each new note rests on alerts that were closed because of an older note.
+00:00:52,666 --> 00:01:00,766
+One note became five: the same fact in new words, with a new date and a new author.
 
 9
-00:01:01,563 --> 00:01:09,803
-One note became five. The same fact, in new words, with a new date and a new author.
+00:01:00,766 --> 00:01:07,666
+The agents keep their shared memory in Meko. This is its own screen for that alert.
 
 10
-00:01:09,803 --> 00:01:19,693
-The agents, their notes and their decisions live in Meko, a shared memory for agents. This is Meko's own screen for that alert.
+00:01:07,666 --> 00:01:15,266
+Its log names five ordinary notes: three copies and two others. The original came separately, from collective memory.
 
 11
-00:01:19,693 --> 00:01:29,753
-Meko logged the search: five memories came back. Its screen shows only two today, because the recall later deleted the other three.
+00:01:15,266 --> 00:01:20,066
+The recall later deleted the copies, so two are left.
 
 12
-00:01:29,753 --> 00:01:39,026
-So the exact text the agent read is saved as well, next to its verdict and its reason.
+00:01:20,066 --> 00:01:25,566
+So we also save the exact text the agent read, original included.
 
 13
-00:01:39,026 --> 00:01:48,336
-Here is the same trace on one page. What was asked, what came back, what was concluded.
+00:01:25,566 --> 00:01:33,866
+A trace shows what the agent saw, not which note changed its answer. For that, you have to ask again.
 
 14
-00:01:48,336 --> 00:01:59,249
-A trace shows what the agent saw. It does not show which note changed its answer. That is the last step, and it takes asking again.
+00:01:33,866 --> 00:01:38,433
+So take away the original and its three copies.
 
 15
-00:01:59,249 --> 00:02:03,766
-This time, take away the original and its three copies.
-
-16
-00:02:03,766 --> 00:02:10,719
+00:01:38,433 --> 00:01:44,633
 Now the verdict changes: ask the owner. This decision goes on the recall list.
 
+16
+00:01:44,633 --> 00:01:54,333
+That alert is from our third run. In the first two, 11 alerts were closed by mistake, and 10 had also seen a copy.
+
 17
-00:02:10,719 --> 00:02:18,459
-Our first two runs: 11 alerts closed by mistake, and 10 of those had also seen a copy.
+00:01:54,333 --> 00:02:00,883
+Deleting the original changed none of the 10. Deleting the copies too changed all 11.
 
 18
-00:02:18,459 --> 00:02:22,459
-Deleting the original changed none of the 10.
+00:02:00,883 --> 00:02:07,783
+Our own instructions invited this. So we took them out, and tried a second model too.
 
 19
-00:02:22,459 --> 00:02:29,379
-Deleting the copies too changed all 11, and none of the 14 correct closings.
+00:02:07,783 --> 00:02:16,083
+Without the copies, every mistake still changed. But in the third run, deleting only the original changed 3 of 7.
 
 20
-00:02:29,379 --> 00:02:38,949
-A fair objection: our own instructions pushed the agent this way. They said not to close what nothing explains.
+00:02:16,083 --> 00:02:25,783
+A cheaper way nearly ties: trust what the agent says it relied on. Use that as a shortlist, and ask again only about those.
 
 21
-00:02:38,949 --> 00:02:47,019
-So we removed those instructions, fixed the pass mark in advance, and asked again. Also with a second model.
+00:02:25,783 --> 00:02:34,083
+One of that run's 8 mistakes, A-504, is different: the old fact never covered that server. The agent stretched it.
 
 22
-00:02:47,019 --> 00:02:52,279
-With the copies gone too, every mistake changed, in all four settings.
+00:02:34,083 --> 00:02:41,683
+The bad facts were shared with every agent. The recall withdrew them and their copies, and promoted corrections.
 
 23
-00:02:52,279 --> 00:02:59,893
-“Nothing changed” got weaker. In the third run, deleting only the original changed 3 of 7.
+00:02:41,683 --> 00:02:48,233
+The result is a notice: what went wrong, what to withdraw, which decisions to reopen.
 
 24
-00:02:59,893 --> 00:03:10,443
-A cheaper way nearly ties: trust what the agent says it relied on. It finds all 8 here, but reopens 3 correct decisions for nothing.
-
-25
-00:03:10,443 --> 00:03:17,353
-Best is both: use what the agent says as a shortlist, and ask again only about those.
-
-26
-00:03:17,353 --> 00:03:25,423
-The recall happens in Meko. The bad fact had been promoted to collective memory, where every agent finds it.
-
-27
-00:03:25,423 --> 00:03:31,716
-The recall withdrew it, with every copy, and promoted the corrections instead.
-
-28
-00:03:31,716 --> 00:03:40,496
-The result is a notice: what went wrong, which notes to withdraw, which decisions to reopen.
-
-29
-00:03:40,496 --> 00:03:46,096
+00:02:48,233 --> 00:02:53,033
 A person signs it. The program never changes a decision.
 
-30
-00:03:46,096 --> 00:03:55,826
+25
+00:02:53,033 --> 00:03:01,983
 What did not work: only 3 of 8 new searches found the correction, and one alert was closed by mistake again.
 
-31
-00:03:55,826 --> 00:04:04,919
-Is Meko really the source? We copied the project without any record, and rebuilt the notice from Meko alone. It is identical.
-
-32
-00:04:04,919 --> 00:04:14,809
-The limits: invented alerts, small numbers, two models from one maker. Every answer in the project is recorded, so you can check it.
+26
+00:03:01,983 --> 00:03:09,583
+We removed every record from a copy of the project, and rebuilt the notice from Meko alone. Identical.

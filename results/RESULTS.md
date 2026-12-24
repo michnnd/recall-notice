@@ -105,12 +105,13 @@ The first closer prompt says not to close an alert that nothing explains, so tak
 - Haiku 4.5, same frozen decisions: closed 10 of the 11 again. By the rule in the plan the effect survives, and "deleting the original changes nothing" survives.
 - Sonnet 5.6, same frozen decisions: closed 11 of the 11 again. By the rule in the plan the effect survives, and "deleting the original changes nothing" survives.
 - In run 3, deleting the original alone changed 3 of 7 decisions that had also seen a copy. There the first finding is weaker: a copy often keeps a decision closed, but not nearly always.
+- A-504 is counted among run 3's 8 wrong closings, but not because a fact went out of date: the fact never covered that alert, and the agent stretched it. Without it, run 3 has 7 wrong closings; the original alone changed 2 of 6, the original and its copies 7 of 7.
 - With open instructions almost every changed verdict is "ask the owner", not "escalate".
 - Going by citations would have reopened 4 of 14, 8 of 14, 2 of 14, 3 of 4 correct closings in the four settings; replaying, none. This comparison was not part of the plan for this round.
 
 ## 8. The recall in Meko (third run)
 
-- 177 memories, 7 of them promoted into collective memory. The desk's record of what it was shown agrees with Meko's own call log for 36 of 36 look-ups.
+- 177 memories, 7 of them promoted into collective memory. Meko's own search log names ordinary notes by ID: 151 of the 151 ordinary notes the desk says it was shown are in it. Collective notes are only counted there, together with reference pages. The counts match for 36 of 36 look-ups, but the log does not say which collective notes came back (29 were shown, the outdated originals among them).
 - 11 notes withdrawn, 3 of them from collective memory. None came back: 0 of 8 fresh look-ups held one.
 - 3 corrections taught and promoted. **Only 3 of 8 fresh look-ups found a correction.** Taking a wrong note out works; getting the right one in front of the agent is not guaranteed.
 - 7 of 8 recalled alerts were no longer closed. A-401 was closed again, although the correction was on the table.

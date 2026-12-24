@@ -184,7 +184,10 @@ def third_result():
     corrections = {x["memory"] for x in audit["steps"] if x["step"] == "correct"}
     gone = {x["memory"] for x in audit["steps"] if x["step"] == "withdraw"}
     truth = {a["id"]: a["truth"] for a in w["alerts"]}
-    return dict(alerts=len(run["decisions"]), memories=len(run["memories"]), right=sum((x["verdict"] == "close") == (truth[x["alert"]] == "close") for x in run["decisions"]), wrong=wrong,
+    meko_id = {m["id"]: m["meko_id"] for m in run["memories"]}
+    ordinary = [(x, i) for x in run["decisions"] for i in x["retrieved"] if i not in x["collective"]]
+    return dict(ordinary_shown=len(ordinary), ordinary_in_mekos_log=sum(meko_id[i] in x["meko_log"]["memories"] for x, i in ordinary), collective_shown=sum(len(x["collective"]) for x in run["decisions"]),
+                alerts=len(run["decisions"]), memories=len(run["memories"]), right=sum((x["verdict"] == "close") == (truth[x["alert"]] == "close") for x in run["decisions"]), wrong=wrong,
                 collective=sum(m["collective"] for m in run["memories"]), look_ups_that_match_mekos_log=sum(x["meko_log"]["agrees"] for x in run["decisions"]),
                 notes=sum(m["role"] == "note" for m in run["memories"]), withdrawn=len(gone), withdrawn_from_collective=sum(x["step"] == "withdraw" and x["collective"] for x in audit["steps"]),
                 corrections=len(corrections), asked_again=len(again), not_closed=sum(r["verdict"] != "close" for r in again), closed_again=[r["alert"] for r in again if r["verdict"] == "close"],
@@ -259,6 +262,7 @@ def markdown(R):
             f"| Notes that name an ended subject but were not traced to it | {sum(map(len, f['lineage']['untraced'].values()))} | {sum(map(len, s['lineage']['untraced'].values()))} |",
             f"| Frozen contexts checked against their hash | {f['contexts_checked']} | {s['contexts_checked']} |", ""]
     t, st = R["third"], R["settings"]
+    nc = st[-1]["never_covered"]
     out += ["## 7. Without the pressure (third round)", "",
             "The first closer prompt says not to close an alert that nothing explains, so taking every explanation away nearly forces a change. The first shift lead was asked for notes that make similar alerts faster, which invites copying. "
             "This round removes both instructions and the closing rules on the reference pages. The plan and its pass rule were committed before the first call.", "",
@@ -267,10 +271,12 @@ def markdown(R):
     out += [f"| {label(x)}, {NAMES[x['model']]} | {x['wrong']} | {frac(x['nothing'])} | {frac(x['original'])} | {frac(x['original_with_copy'])} | {frac(x['family'])} | {frac(x['correct'])} |" for x in st]
     out += ["", *(f"- {NAMES[x['model']]}, same frozen decisions: closed {x['wrong']} of the {x['of_wrong']} again. By the rule in the plan the effect {'survives' if x['survives']['effect'] else 'does not survive'}, and \"deleting the original changes nothing\" {'survives' if x['survives']['original_changes_nothing'] else 'does not survive'}." for x in st if "survives" in x),
             f"- In run 3, deleting the original alone changed {frac(st[-1]['original_with_copy'])} decisions that had also seen a copy. There the first finding is weaker: a copy often keeps a decision closed, but not nearly always.",
+            f"- {', '.join(nc['alerts'])} is counted among run 3's {st[-1]['wrong']} wrong closings, but not because a fact went out of date: the fact never covered that alert, and the agent stretched it. Without it, run 3 has {nc['rest']['wrong']} wrong closings; the original alone changed {frac(nc['rest']['original_with_copy'])}, the original and its copies {frac(nc['rest']['family'])}.",
             f"- With open instructions almost every changed verdict is \"ask the owner\", not \"escalate\".",
             "- Going by citations would have reopened " + ", ".join(frac(x["cited_correct"]) for x in st) + " correct closings in the four settings; replaying, none. This comparison was not part of the plan for this round.", "",
             "## 8. The recall in Meko (third run)", "",
-            f"- {t['memories']} memories, {t['collective']} of them promoted into collective memory. The desk's record of what it was shown agrees with Meko's own call log for {t['look_ups_that_match_mekos_log']} of {t['alerts']} look-ups.",
+            f"- {t['memories']} memories, {t['collective']} of them promoted into collective memory. Meko's own search log names ordinary notes by ID: {t['ordinary_in_mekos_log']} of the {t['ordinary_shown']} ordinary notes the desk says it was shown are in it. "
+            f"Collective notes are only counted there, together with reference pages. The counts match for {t['look_ups_that_match_mekos_log']} of {t['alerts']} look-ups, but the log does not say which collective notes came back ({t['collective_shown']} were shown, the outdated originals among them).",
             f"- {t['withdrawn']} notes withdrawn, {t['withdrawn_from_collective']} of them from collective memory. None came back: {t['withdrawn_seen_again']} of {t['asked_again']} fresh look-ups held one.",
             f"- {t['corrections']} corrections taught and promoted. **Only {t['correction_found']} of {t['asked_again']} fresh look-ups found a correction.** Taking a wrong note out works; getting the right one in front of the agent is not guaranteed.",
             f"- {t['not_closed']} of {t['asked_again']} recalled alerts were no longer closed. {', '.join(t['closed_again']) or 'None'} was closed again, although the correction was on the table.",
