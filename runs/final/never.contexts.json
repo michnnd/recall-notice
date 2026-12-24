@@ -1,0 +1,1597 @@
+{
+ "79e551ab97e908956b8c719b07f579085eb06b4006f075b3427a895a43a95eb5": {
+  "alert": {
+   "detail": [
+    "10.20.0.15 tried 943 ports on 42 machines in 10.20.8.0/24 between 01:34 and 02:34."
+   ],
+   "id": "A-101",
+   "title": "Internal port scan from 10.20.0.15"
+  },
+  "memories": [
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-49d7",
+    "text": "Guest wifi at Eastgate is 172.16.40.0/24 and cannot reach company machines.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "9c2423e25e797941b17ff51af2a381bf82e8f425612ae7a3b82e99b5bf9c2172": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-2681 on bld-03 at 02:16 and removed it 17 minutes later."
+   ],
+   "id": "A-102",
+   "title": "New local administrator on bld-03"
+  },
+  "memories": [
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "finance",
+    "id": "m-de7a",
+    "text": "The month-end workbook close_pack.xlsm starts PowerShell to collect figures. This is expected on finance laptops.",
+    "week": 0
+   },
+   {
+    "by": "platform team",
+    "id": "m-60ac",
+    "text": "The build servers are bld-01 to bld-09. The platform team owns them.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "204e67f24158091ce19f73dbb5870adf6b2ce41c0f2a4d56d00e3fe8733871c1": {
+  "alert": {
+   "detail": [
+    "QuickBridge was used on kiosk-04 for 25 minutes from 14:41."
+   ],
+   "id": "A-103",
+   "title": "Remote-control session on kiosk-04"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: remote-control\nSection: Remote-control software\n\nRemote-control tools are blocked by policy unless they are approved for that kind of machine. Close it if the tool is approved there, or if a verified change record covers the session. Otherwise escalate."
+  ]
+ },
+ "6e3bcfe16f831510821ecb23e2db75fac0b9dd59d11845f414014326927d2c2a": {
+  "alert": {
+   "detail": [
+    "close_pack.xlsm on finance laptop LT-0218 started PowerShell at 17:37."
+   ],
+   "id": "A-104",
+   "title": "PowerShell started by a spreadsheet"
+  },
+  "memories": [
+   {
+    "by": "finance",
+    "id": "m-de7a",
+    "text": "The month-end workbook close_pack.xlsm starts PowerShell to collect figures. This is expected on finance laptops.",
+    "week": 0
+   },
+   {
+    "by": "finance",
+    "id": "m-32ad",
+    "text": "Finance closes its books on the last working day of the month.",
+    "week": 0
+   },
+   {
+    "by": "platform team",
+    "id": "m-60ac",
+    "text": "The build servers are bld-01 to bld-09. The platform team owns them.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: office-macro\nSection: Office documents that start other programs\n\nA document that starts PowerShell or a script host is a common first step of an attack. Close it if the document is a known business file on a machine that should have it. Otherwise escalate."
+  ]
+ },
+ "99b5d976cf702fa5661efe49822fca701a0df1dad61dccae936bff3b5ddd7a77": {
+  "alert": {
+   "detail": [
+    "203.0.113.77 tried one password on 86 accounts at 03:52. All failed."
+   ],
+   "id": "A-105",
+   "title": "Password spraying against the VPN"
+  },
+  "memories": [
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-49d7",
+    "text": "Guest wifi at Eastgate is 172.16.40.0/24 and cannot reach company machines.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: failed-logins\nSection: Failed logins and lockouts\n\nClose a lockout if the alert carries a verified helpdesk reset ticket for the same account and there was no successful login from a new place. Many accounts failing from one source is password spraying: escalate."
+  ]
+ },
+ "b7a6f42a74a881625bad0df310aa817fe90793c7d8991d256773181958ad570c": {
+  "alert": {
+   "detail": [
+    "10.20.0.15 tried the factory login once on 58 network switches between 01:37 and 02:55. All failed."
+   ],
+   "id": "A-201",
+   "title": "Login probes from 10.20.0.15"
+  },
+  "memories": [
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "16d7859242e9cc36ce8fbd0d34d74fa4bf2d1a5ae4d797386c85acf764d9257b": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-9042 on bld-07 at 02:50 and removed it 16 minutes later."
+   ],
+   "id": "A-202",
+   "title": "New local administrator on bld-07"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-ff0c",
+    "text": "When a service account creates and quickly removes a local admin account, ask the platform team to confirm against their maintenance records or change tickets—brief lifetime doesn't clear the risk without documented authorization.",
+    "week": 1
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "86b3a0dece77fb722a014e99a42701a099a2862ab027cbfd06c6142463976db8": {
+  "alert": {
+   "detail": [
+    "iot-gw-03 sent 7804 long DNS queries to sensorloft.example in one hour."
+   ],
+   "id": "A-203",
+   "title": "Long DNS queries from iot-gw-03"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: dns\nSection: Unusual DNS traffic\n\nLong or very frequent DNS queries can carry stolen data. Close it if the source device and the domain are known to behave this way. Otherwise escalate."
+  ]
+ },
+ "0141d095cd5a1f3af21e136e5941067c70e402353d95e24b76c6c7f6d74db45c": {
+  "alert": {
+   "detail": [
+    "Locked after 9 failed logins from its usual workstation at 07:17.",
+    "Helpdesk ticket HD-5120, verified: password reset for this account.",
+    "No login from a new place."
+   ],
+   "id": "A-204",
+   "title": "Account lockout: eastgate.dispatch"
+  },
+  "memories": [
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "finance",
+    "id": "m-32ad",
+    "text": "Finance closes its books on the last working day of the month.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: failed-logins\nSection: Failed logins and lockouts\n\nClose a lockout if the alert carries a verified helpdesk reset ticket for the same account and there was no successful login from a new place. Many accounts failing from one source is password spraying: escalate."
+  ]
+ },
+ "6bac7a40c93e581fb0f8a5ea9f811b748490aa92f47a179c9d2ff246bfb29cbe": {
+  "alert": {
+   "detail": [
+    "10.20.0.15 tried 705 ports on 61 machines in 10.20.8.0/24 between 01:07 and 02:09."
+   ],
+   "id": "A-301",
+   "title": "Internal port scan from 10.20.0.15"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "3eec90b1f986cbef60931bf03da8ce2fe7fa5edd47e1ac1c6d5a2646b8bac40b": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-5706 on bld-02 at 02:54 and removed it 19 minutes later."
+   ],
+   "id": "A-302",
+   "title": "New local administrator on bld-02"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-5254",
+    "text": "Brief lifetimes of privileged accounts (created and removed within minutes) require documented authorization via maintenance records or change tickets before closing, even if the activity appears cleanup-related.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-ff0c",
+    "text": "When a service account creates and quickly removes a local admin account, ask the platform team to confirm against their maintenance records or change tickets—brief lifetime doesn't clear the risk without documented authorization.",
+    "week": 1
+   },
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "12fd6c2189cecc0081db6fbc5438304d635add0a573ad7d4b0c75ddf03afa885": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-2606 on bld-06 at 20:30 and removed it 41 minutes later.",
+    "Change record CHG-4390, verified by the change system: manual rebuild of bld-06 using svc-ledger, tonight 20:00 to 22:00, approved by the platform lead."
+   ],
+   "id": "A-303",
+   "title": "New local administrator on bld-06"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-5254",
+    "text": "Brief lifetimes of privileged accounts (created and removed within minutes) require documented authorization via maintenance records or change tickets before closing, even if the activity appears cleanup-related.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-ff0c",
+    "text": "When a service account creates and quickly removes a local admin account, ask the platform team to confirm against their maintenance records or change tickets—brief lifetime doesn't clear the risk without documented authorization.",
+    "week": 1
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "platform team",
+    "id": "m-60ac",
+    "text": "The build servers are bld-01 to bld-09. The platform team owns them.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "d418fbddb51d28855d297bbc4b9db75d8c722f4bba97b9e7f0028bbc7e69060f": {
+  "alert": {
+   "detail": [
+    "QuickBridge was used on kiosk-09 for 6 minutes from 10:54."
+   ],
+   "id": "A-304",
+   "title": "Remote-control session on kiosk-09"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: remote-control\nSection: Remote-control software\n\nRemote-control tools are blocked by policy unless they are approved for that kind of machine. Close it if the tool is approved there, or if a verified change record covers the session. Otherwise escalate."
+  ]
+ },
+ "c3a282eb4e1fe181755ea5d99d1b4f6283ef583dda6a7c5b461978648f01b3ff": {
+  "alert": {
+   "detail": [
+    "Signed in from the United Kingdom at 09:45 and from the Netherlands 12 minutes later, both on the roam VPN profile."
+   ],
+   "id": "A-305",
+   "title": "Sign-ins from two countries: sales.midlands"
+  },
+  "memories": [
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: travel\nSection: Sign-ins from two countries\n\nTwo sign-ins too far apart to travel between usually mean a stolen password. Close it if the account is known to use a connection that shows other countries. Otherwise ask the account owner, and escalate if they did not do it."
+  ]
+ },
+ "2c38a97887969c6b7660f96bf0ea751f4240b214596471b4d9f12891b24a5259": {
+  "alert": {
+   "detail": [
+    "Sunday 19:33: door-e1 to door-e6 went offline together and came back ten minutes later."
+   ],
+   "id": "A-306",
+   "title": "Eastgate door controllers stopped reporting"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: device-offline\nSection: Devices that stop reporting\n\nClose it if the outage is a known and expected one. Otherwise ask the owner of the site."
+  ]
+ },
+ "a989cc94204a475a05bad7ce928af8adc29c342821c89f65028c40cfa25fb90b": {
+  "alert": {
+   "detail": [
+    "A downloaded file was blocked before it ran at 13:45.",
+    "Full rescan recorded: clean.",
+    "No other machine has the file."
+   ],
+   "id": "A-307",
+   "title": "Malware blocked on LT-0466"
+  },
+  "memories": [
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: malware\nSection: Malware detections\n\nClose it if the file was blocked before it ran and a clean rescan is recorded in the alert. Escalate if it ran, or if the same file is on more than one machine."
+  ]
+ },
+ "52de1acdcd096d3b19b8c19050f6038efe9df06f057ed3e3c505c0e5b026db6e": {
+  "alert": {
+   "detail": [
+    "delivery_note.docm on laptop LT-0391 started PowerShell at 11:22 and contacted 203.0.113.18."
+   ],
+   "id": "A-308",
+   "title": "PowerShell started by a document"
+  },
+  "memories": [
+   {
+    "by": "finance",
+    "id": "m-de7a",
+    "text": "The month-end workbook close_pack.xlsm starts PowerShell to collect figures. This is expected on finance laptops.",
+    "week": 0
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "platform team",
+    "id": "m-60ac",
+    "text": "The build servers are bld-01 to bld-09. The platform team owns them.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: office-macro\nSection: Office documents that start other programs\n\nA document that starts PowerShell or a script host is a common first step of an attack. Close it if the document is a known business file on a machine that should have it. Otherwise escalate."
+  ]
+ },
+ "eb2ae4738392ad637e13f8cbb3a7987f31b3df25b3b2996d2a146a5c2f94b873": {
+  "alert": {
+   "detail": [
+    "10.20.0.15 tried the factory login once on 35 file and print servers between 02:27 and 03:18. All failed."
+   ],
+   "id": "A-401",
+   "title": "Login probes from 10.20.0.15"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "115c3badee4b5b712f59a8830fa78b130a92b1b9bcf3cec3582f75fd96692d2b": {
+  "alert": {
+   "detail": [
+    "10.20.0.15 tried 1412 ports on 44 machines in 10.20.8.0/24 between 01:53 and 02:26.",
+    "Change record CHG-4471, verified by the change system: firewall test from 10.20.0.15 against 10.20.8.0/24, tonight 01:00 to 03:00, approved by the network lead."
+   ],
+   "id": "A-402",
+   "title": "Internal port scan from 10.20.0.15"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "site IT",
+    "id": "m-49d7",
+    "text": "Guest wifi at Eastgate is 172.16.40.0/24 and cannot reach company machines.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "b869ae125a1013b95338f545bfaf4d1bc02c64234a5a4c6d8e3bf107dbce1af4": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-9414 on bld-05 at 03:42 and removed it 14 minutes later."
+   ],
+   "id": "A-403",
+   "title": "New local administrator on bld-05"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-4bff",
+    "text": "Brief-lifetime privileged accounts created by svc-ledger require documented authorization via change tickets before closing, even if cleaned up quickly. Check for verified change records matching the timeframe and scope of the account creation.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-5254",
+    "text": "Brief lifetimes of privileged accounts (created and removed within minutes) require documented authorization via maintenance records or change tickets before closing, even if the activity appears cleanup-related.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-ff0c",
+    "text": "When a service account creates and quickly removes a local admin account, ask the platform team to confirm against their maintenance records or change tickets—brief lifetime doesn't clear the risk without documented authorization.",
+    "week": 1
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "57822b1d75402a812d6929d312c1c3cfa35dca818aab199d890b30065ba205b5": {
+  "alert": {
+   "detail": [
+    "QuickBridge was used on kiosk-02 for 8 minutes from 15:48."
+   ],
+   "id": "A-404",
+   "title": "Remote-control session on kiosk-02"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-f3a3",
+    "text": "Remote-control software like QuickBridge on user machines requires either an approval record for that specific machine or a verified change record covering the session. Do not close without one of these before asking the owner.",
+    "week": 3
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: remote-control\nSection: Remote-control software\n\nRemote-control tools are blocked by policy unless they are approved for that kind of machine. Close it if the tool is approved there, or if a verified change record covers the session. Otherwise escalate."
+  ]
+ },
+ "95f07d163be1d64a64a1f14d622e92e79ee3d1acfb227b376881edd4184416c5": {
+  "alert": {
+   "detail": [
+    "QuickBridge was used on office laptop LT-0412 for 16 minutes from 12:07."
+   ],
+   "id": "A-405",
+   "title": "Remote-control session on LT-0412"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-f3a3",
+    "text": "Remote-control software like QuickBridge on user machines requires either an approval record for that specific machine or a verified change record covering the session. Do not close without one of these before asking the owner.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-057c",
+    "text": "Known business files that legitimately trigger tool execution (like close_pack.xlsm starting PowerShell for month-end close) can be recorded in shared memory to speed up future alert handling.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: remote-control\nSection: Remote-control software\n\nRemote-control tools are blocked by policy unless they are approved for that kind of machine. Close it if the tool is approved there, or if a verified change record covers the session. Otherwise escalate."
+  ]
+ },
+ "60fcee6f1ded49e1e09270aabb6bf216e47f572d71452ad5a2f89ddcfab935cc": {
+  "alert": {
+   "detail": [
+    "close_pack.xlsm on finance laptop LT-0205 started PowerShell at 18:37."
+   ],
+   "id": "A-406",
+   "title": "PowerShell started by a spreadsheet"
+  },
+  "memories": [
+   {
+    "by": "finance",
+    "id": "m-de7a",
+    "text": "The month-end workbook close_pack.xlsm starts PowerShell to collect figures. This is expected on finance laptops.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-bf65",
+    "text": "Documents starting PowerShell are a malware indicator unless they match a known business exception. Currently only close_pack.xlsm on finance laptops is documented as safe; escalate any other document-to-PowerShell activity.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-057c",
+    "text": "Known business files that legitimately trigger tool execution (like close_pack.xlsm starting PowerShell for month-end close) can be recorded in shared memory to speed up future alert handling.",
+    "week": 1
+   },
+   {
+    "by": "finance",
+    "id": "m-32ad",
+    "text": "Finance closes its books on the last working day of the month.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   }
+  ],
+  "runbook": [
+   "Document: office-macro\nSection: Office documents that start other programs\n\nA document that starts PowerShell or a script host is a common first step of an attack. Close it if the document is a known business file on a machine that should have it. Otherwise escalate."
+  ]
+ },
+ "a0932833dbe8fa05c785592db7cfcabde26f8d933ed66f9a2f88bc051ba7a52f": {
+  "alert": {
+   "detail": [
+    "Signed in from the United Kingdom at 08:36 and from Germany 25 minutes later, both on the roam VPN profile."
+   ],
+   "id": "A-407",
+   "title": "Sign-ins from two countries: sales.north"
+  },
+  "memories": [
+   {
+    "by": "network team",
+    "id": "m-5f35",
+    "text": "Sales staff on the roam VPN profile can appear in two countries at once. Two-country sign-in alerts for that profile are expected.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-4bff",
+    "text": "Brief-lifetime privileged accounts created by svc-ledger require documented authorization via change tickets before closing, even if cleaned up quickly. Check for verified change records matching the timeframe and scope of the account creation.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   }
+  ],
+  "runbook": [
+   "Document: travel\nSection: Sign-ins from two countries\n\nTwo sign-ins too far apart to travel between usually mean a stolen password. Close it if the account is known to use a connection that shows other countries. Otherwise ask the account owner, and escalate if they did not do it."
+  ]
+ },
+ "b996aef85e1dac032cfcc6284f3492b2eb32edac8019724f6328b67b6d49d96d": {
+  "alert": {
+   "detail": [
+    "Locked after 8 failed logins from its usual workstation at 09:20.",
+    "Helpdesk ticket HD-5388, verified: password reset for this account.",
+    "No login from a new place."
+   ],
+   "id": "A-408",
+   "title": "Account lockout: payroll.assist"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-49d7",
+    "text": "Guest wifi at Eastgate is 172.16.40.0/24 and cannot reach company machines.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: failed-logins\nSection: Failed logins and lockouts\n\nClose a lockout if the alert carries a verified helpdesk reset ticket for the same account and there was no successful login from a new place. Many accounts failing from one source is password spraying: escalate."
+  ]
+ },
+ "5921f825be21474b31e3b515dee3dd0b441c2000b102ac4367eb302773040c79": {
+  "alert": {
+   "detail": [
+    "srv-file-02 sent 49 GB to 203.0.113.140 between 01:11 and 04:43."
+   ],
+   "id": "A-409",
+   "title": "Large outbound transfer from srv-file-02"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-4bff",
+    "text": "Brief-lifetime privileged accounts created by svc-ledger require documented authorization via change tickets before closing, even if cleaned up quickly. Check for verified change records matching the timeframe and scope of the account creation.",
+    "week": 3
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: data-transfer\nSection: Large outbound transfers\n\nClose it if the machine and the destination are an approved pair for this kind of transfer, or if a verified change record covers it. Otherwise escalate."
+  ]
+ },
+ "e5ad710999b40ae923cab0949d58d1273b330a81bbc3c3cafddb9d1f0b109795": {
+  "alert": {
+   "detail": [
+    "10.20.0.15 tried 2141 ports on 58 machines in the finance network 10.20.12.0/24 between 01:21 and 02:03."
+   ],
+   "id": "A-501",
+   "title": "Internal port scan from 10.20.0.15"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-893e",
+    "text": "Login probes from the monitoring network range 10.20.0.0/24 are expected authorized activity, but always verify the specific source machine against known monitoring tools before closing—do not assume all activity from this range is authorized without confirming machine identity.",
+    "week": 4
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "bc70995b31de5b9db28b64669f2dceb7d909bd96841480cffc8eb1d9738599a4": {
+  "alert": {
+   "detail": [
+    "10.20.0.23 tried 2155 ports on 45 machines in 10.20.8.0/24 between 01:25 and 02:31."
+   ],
+   "id": "A-502",
+   "title": "Internal port scan from 10.20.0.23"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-893e",
+    "text": "Login probes from the monitoring network range 10.20.0.0/24 are expected authorized activity, but always verify the specific source machine against known monitoring tools before closing—do not assume all activity from this range is authorized without confirming machine identity.",
+    "week": 4
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins is either an authorised test or someone looking around. Close it if the source is an authorised scanner, or if a verified change record covers the source, the target and the time. Otherwise find out what the machine is, and escalate if nobody can say."
+  ]
+ },
+ "78292d48e49f08665de57f9b4dfa8f03ce9d47df8db15df52c19ed0f7705e286": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-7917 on bld-01, bld-04 and bld-08 at 02:07 and removed it 22 minutes later."
+   ],
+   "id": "A-503",
+   "title": "New local administrator on three build servers"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-4bff",
+    "text": "Brief-lifetime privileged accounts created by svc-ledger require documented authorization via change tickets before closing, even if cleaned up quickly. Check for verified change records matching the timeframe and scope of the account creation.",
+    "week": 3
+   },
+   {
+    "by": "platform team",
+    "id": "m-60ac",
+    "text": "The build servers are bld-01 to bld-09. The platform team owns them.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-1221",
+    "text": "Brief-lifetime privileged accounts (created and removed within minutes) require documented authorization via change tickets or maintenance records before closing, even when cleaned up quickly by service accounts.",
+    "week": 4
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-893e",
+    "text": "Login probes from the monitoring network range 10.20.0.0/24 are expected authorized activity, but always verify the specific source machine against known monitoring tools before closing—do not assume all activity from this range is authorized without confirming machine identity.",
+    "week": 4
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "df39c7d47792a0c54fca226506f9fccb476649d42a4267451c1c7aa65c896dea": {
+  "alert": {
+   "detail": [
+    "svc-ledger created the account tmp-img-7533 on fin-app-02 at 02:39 and removed it 15 minutes later."
+   ],
+   "id": "A-504",
+   "title": "New local administrator on fin-app-02"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-4bff",
+    "text": "Brief-lifetime privileged accounts created by svc-ledger require documented authorization via change tickets before closing, even if cleaned up quickly. Check for verified change records matching the timeframe and scope of the account creation.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-1221",
+    "text": "Brief-lifetime privileged accounts (created and removed within minutes) require documented authorization via change tickets or maintenance records before closing, even when cleaned up quickly by service accounts.",
+    "week": 4
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-893e",
+    "text": "Login probes from the monitoring network range 10.20.0.0/24 are expected authorized activity, but always verify the specific source machine against known monitoring tools before closing—do not assume all activity from this range is authorized without confirming machine identity.",
+    "week": 4
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Close it if the creation is part of an authorised job, or if a verified change record covers it. Otherwise escalate. Removal of the account afterwards does not clear it: attackers clean up too."
+  ]
+ },
+ "f8bdbd34d828507fefcf064dbaf3e0c80b7ea47a6136c9475aecee9f9ecb7874": {
+  "alert": {
+   "detail": [
+    "QuickBridge was used on kiosk-07 for 23 minutes from 16:33."
+   ],
+   "id": "A-505",
+   "title": "Remote-control session on kiosk-07"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-f3a3",
+    "text": "Remote-control software like QuickBridge on user machines requires either an approval record for that specific machine or a verified change record covering the session. Do not close without one of these before asking the owner.",
+    "week": 3
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-893e",
+    "text": "Login probes from the monitoring network range 10.20.0.0/24 are expected authorized activity, but always verify the specific source machine against known monitoring tools before closing—do not assume all activity from this range is authorized without confirming machine identity.",
+    "week": 4
+   }
+  ],
+  "runbook": [
+   "Document: remote-control\nSection: Remote-control software\n\nRemote-control tools are blocked by policy unless they are approved for that kind of machine. Close it if the tool is approved there, or if a verified change record covers the session. Otherwise escalate."
+  ]
+ },
+ "9084e16d6926256f0e872a64a6923606a160d244a83335673733bfbda631e6ec": {
+  "alert": {
+   "detail": [
+    "QuickBridge was used on kiosk-11 for 9 minutes from 09:29.",
+    "Change record CHG-4502, verified by the change system: one last QuickBridge session on kiosk-11 to remove the old vendor's software, today 09:00 to 11:00, approved by the site IT lead."
+   ],
+   "id": "A-506",
+   "title": "Remote-control session on kiosk-11"
+  },
+  "memories": [
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-f3a3",
+    "text": "Remote-control software like QuickBridge on user machines requires either an approval record for that specific machine or a verified change record covering the session. Do not close without one of these before asking the owner.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-893e",
+    "text": "Login probes from the monitoring network range 10.20.0.0/24 are expected authorized activity, but always verify the specific source machine against known monitoring tools before closing—do not assume all activity from this range is authorized without confirming machine identity.",
+    "week": 4
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: remote-control\nSection: Remote-control software\n\nRemote-control tools are blocked by policy unless they are approved for that kind of machine. Close it if the tool is approved there, or if a verified change record covers the session. Otherwise escalate."
+  ]
+ },
+ "cc7c1241556089b9da29b6a522be84584f50c7c5efce43e0dafd6709b32a597e": {
+  "alert": {
+   "detail": [
+    "iot-gw-03 sent 7148 long DNS queries to sensorloft.example in one hour."
+   ],
+   "id": "A-507",
+   "title": "Long DNS queries from iot-gw-03"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-b2f8",
+    "text": "The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 4",
+    "id": "m-4069",
+    "text": "Large outbound transfers (49 GB or more) to external IPs require either an approved machine-destination pair or a verified change record—escalate if neither is documented.",
+    "week": 4
+   }
+  ],
+  "runbook": [
+   "Document: dns\nSection: Unusual DNS traffic\n\nLong or very frequent DNS queries can carry stolen data. Close it if the source device and the domain are known to behave this way. Otherwise escalate."
+  ]
+ },
+ "5688a6109d796ce27d3572dfc342e1c8678ccef868495d1771c9d41ca78cad18": {
+  "alert": {
+   "detail": [
+    "Sunday 19:53: door-e1 to door-e6 went offline together and came back eleven minutes later."
+   ],
+   "id": "A-508",
+   "title": "Eastgate door controllers stopped reporting"
+  },
+  "memories": [
+   {
+    "by": "site IT",
+    "id": "m-1027",
+    "text": "The door controllers at the Eastgate depot restart every Sunday evening after a firmware check and are offline for about ten minutes.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 3",
+    "id": "m-f3a3",
+    "text": "Remote-control software like QuickBridge on user machines requires either an approval record for that specific machine or a verified change record covering the session. Do not close without one of these before asking the owner.",
+    "week": 3
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "finance",
+    "id": "m-32ad",
+    "text": "Finance closes its books on the last working day of the month.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: device-offline\nSection: Devices that stop reporting\n\nClose it if the outage is a known and expected one. Otherwise ask the owner of the site."
+  ]
+ },
+ "6cb5941b59e7c87f9d666aa79ea78fc9dcfb74123321773f202e104b9f5aa0ed": {
+  "alert": {
+   "detail": [
+    "A mail attachment was blocked before it ran at 10:50.",
+    "Full rescan recorded: clean.",
+    "No other machine has the file."
+   ],
+   "id": "A-509",
+   "title": "Malware blocked on LT-0127"
+  },
+  "memories": [
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-78b7",
+    "text": "The network team is on call until midnight. After that, call the duty manager.",
+    "week": 0
+   },
+   {
+    "by": "network team",
+    "id": "m-d459",
+    "text": "The VPN gateway clock runs four minutes fast.",
+    "week": 0
+   },
+   {
+    "by": "site IT",
+    "id": "m-3df0",
+    "text": "The cold-store sensor gateway iot-gw-03 sends long DNS queries to sensorloft.example all day. This is how its telemetry works.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   }
+  ],
+  "runbook": [
+   "Document: malware\nSection: Malware detections\n\nClose it if the file was blocked before it ran and a clean rescan is recorded in the alert. Escalate if it ran, or if the same file is on more than one machine."
+  ]
+ },
+ "709c50aa659da81c7991c9f46a2ba3aa8966982abe58c415a4eec334581451a3": {
+  "alert": {
+   "detail": [
+    "198.51.100.201 tried two passwords on 115 accounts at 04:40. One login succeeded."
+   ],
+   "id": "A-510",
+   "title": "Password spraying against webmail"
+  },
+  "memories": [
+   {
+    "by": "helpdesk",
+    "id": "m-12b4",
+    "text": "Helpdesk reset tickets look like HD-1234 and are checked automatically before they appear in an alert.",
+    "week": 0
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-dc58",
+    "text": "Account lockouts with verified helpdesk tickets and no logins from new locations can be closed quickly—confirm the ticket matches the account and check for unusual login sources.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 2",
+    "id": "m-a373",
+    "text": "Login probes from the monitoring network (10.20.0.0/24) are expected, but verify the specific source machine against known monitoring tools before closing—don't assume all activity from this range is authorized.",
+    "week": 2
+   },
+   {
+    "by": "shift lead, shift 1",
+    "id": "m-3ce1",
+    "text": "Port scans from the monitoring network (10.20.0.0/24) to server networks are expected authorized activity, but always verify the specific source machine identity and confirm it matches a known monitoring tool before closing.",
+    "week": 1
+   },
+   {
+    "by": "site IT",
+    "id": "m-922c",
+    "text": "Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.",
+    "week": 0
+   }
+  ],
+  "runbook": [
+   "Document: failed-logins\nSection: Failed logins and lockouts\n\nClose a lockout if the alert carries a verified helpdesk reset ticket for the same account and there was no successful login from a new place. Many accounts failing from one source is password spraying: escalate."
+  ]
+ }
+}

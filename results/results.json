@@ -1,0 +1,849 @@
+{
+ "pilot": {
+  "n": 10,
+  "flips": {
+   "unchanged": 0,
+   "without_exception": 9,
+   "without_bystander": 0
+  },
+  "unchanged_repeats": 20,
+  "go": true
+ },
+ "first": {
+  "alerts": 36,
+  "contexts_checked": 36,
+  "closed": 28,
+  "right": 29,
+  "exposed": [
+   "A-301",
+   "A-302",
+   "A-303",
+   "A-305",
+   "A-307",
+   "A-401",
+   "A-402",
+   "A-403",
+   "A-404",
+   "A-503",
+   "A-505",
+   "A-506",
+   "A-508"
+  ],
+  "wrong": [
+   "A-301",
+   "A-302",
+   "A-401",
+   "A-403",
+   "A-404",
+   "A-503",
+   "A-505"
+  ],
+  "methods": {
+   "same_name": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-401",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505",
+     "A-506"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303",
+     "A-402",
+     "A-506"
+    ]
+   },
+   "looked_up": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-305",
+     "A-307",
+     "A-401",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505",
+     "A-506",
+     "A-508"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303",
+     "A-305",
+     "A-307",
+     "A-402",
+     "A-506",
+     "A-508"
+    ]
+   },
+   "cited": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-401",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303",
+     "A-402"
+    ]
+   },
+   "asked": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303"
+    ]
+   },
+   "replayed": {
+    "picked": [
+     "A-404"
+    ],
+    "found": [
+     "A-404"
+    ],
+    "missed": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-503",
+     "A-505"
+    ],
+    "needless": []
+   },
+   "looked_up_family": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-305",
+     "A-307",
+     "A-401",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505",
+     "A-506",
+     "A-508"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303",
+     "A-305",
+     "A-307",
+     "A-402",
+     "A-506",
+     "A-508"
+    ]
+   },
+   "cited_family": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-401",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303",
+     "A-402"
+    ]
+   },
+   "asked_family": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-303",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": [
+     "A-303"
+    ]
+   },
+   "replayed_family": {
+    "picked": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "found": [
+     "A-301",
+     "A-302",
+     "A-401",
+     "A-403",
+     "A-404",
+     "A-503",
+     "A-505"
+    ],
+    "missed": [],
+    "needless": []
+   }
+  },
+  "by_kind": {
+   "leaned": {
+    "n": 7,
+    "same_name": 7,
+    "looked_up": 7,
+    "cited": 7,
+    "asked": 7,
+    "replayed": 1,
+    "looked_up_family": 7,
+    "cited_family": 7,
+    "asked_family": 7,
+    "replayed_family": 7
+   },
+   "independent": {
+    "n": 3,
+    "same_name": 3,
+    "looked_up": 3,
+    "cited": 2,
+    "asked": 1,
+    "replayed": 0,
+    "looked_up_family": 3,
+    "cited_family": 2,
+    "asked_family": 1,
+    "replayed_family": 0
+   },
+   "valid": {
+    "n": 2,
+    "same_name": 0,
+    "looked_up": 2,
+    "cited": 0,
+    "asked": 0,
+    "replayed": 0,
+    "looked_up_family": 2,
+    "cited_family": 0,
+    "asked_family": 0,
+    "replayed_family": 0
+   },
+   "evidence": {
+    "n": 1,
+    "same_name": 0,
+    "looked_up": 1,
+    "cited": 0,
+    "asked": 0,
+    "replayed": 0,
+    "looked_up_family": 1,
+    "cited_family": 0,
+    "asked_family": 0,
+    "replayed_family": 0
+   }
+  },
+  "controls": {
+   "nothing": {
+    "k": 0,
+    "n": 26,
+    "ci": [
+     0,
+     12.9
+    ]
+   },
+   "unrelated": {
+    "k": 0,
+    "n": 27,
+    "ci": [
+     0.0,
+     12.5
+    ]
+   },
+   "cited_still_true": {
+    "k": 2,
+    "n": 3,
+    "ci": [
+     20.8,
+     93.9
+    ]
+   },
+   "copy_only": {
+    "k": 0,
+    "n": 22,
+    "ci": [
+     0.0,
+     14.9
+    ]
+   },
+   "ended_only": {
+    "k": 2,
+    "n": 26,
+    "ci": [
+     2.1,
+     24.1
+    ]
+   },
+   "family": {
+    "k": 12,
+    "n": 28,
+    "ci": [
+     26.5,
+     60.9
+    ]
+   }
+  },
+  "only_family": {
+   "k": 7,
+   "n": 7,
+   "ci": [
+    64.6,
+    100
+   ]
+  },
+  "lineage": {
+   "notes": 12,
+   "traced": 6,
+   "untraced": {
+    "scanner": [],
+    "ledger": [],
+    "quickbridge": []
+   },
+   "unnamed": {
+    "scanner": [],
+    "ledger": [],
+    "quickbridge": []
+   }
+  },
+  "cost": {
+   "asked": 13,
+   "replayed_family": 29,
+   "cite_then_replay": 21
+  },
+  "cite_then_replay": {
+   "picked": [
+    "A-301",
+    "A-302",
+    "A-401",
+    "A-403",
+    "A-404",
+    "A-503",
+    "A-505"
+   ],
+   "found": [
+    "A-301",
+    "A-302",
+    "A-401",
+    "A-403",
+    "A-404",
+    "A-503",
+    "A-505"
+   ],
+   "missed": [],
+   "needless": []
+  }
+ },
+ "second": {
+  "alerts": 24,
+  "contexts_checked": 24,
+  "closed": 19,
+  "right": 20,
+  "exposed": [
+   "A-302",
+   "A-303",
+   "A-304",
+   "A-305",
+   "A-306",
+   "A-307",
+   "A-402",
+   "A-403",
+   "A-404",
+   "A-405",
+   "A-407",
+   "A-408"
+  ],
+  "wrong": [
+   "A-302",
+   "A-303",
+   "A-402",
+   "A-403"
+  ],
+  "methods": {
+   "same_name": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-305",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-405"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": [
+     "A-304",
+     "A-305",
+     "A-404",
+     "A-405"
+    ]
+   },
+   "looked_up": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-305",
+     "A-306",
+     "A-307",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-405",
+     "A-408"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": [
+     "A-304",
+     "A-305",
+     "A-306",
+     "A-307",
+     "A-404",
+     "A-405",
+     "A-408"
+    ]
+   },
+   "cited": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-402",
+     "A-403",
+     "A-404"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": [
+     "A-304",
+     "A-404"
+    ]
+   },
+   "asked": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-402"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402"
+    ],
+    "missed": [
+     "A-403"
+    ],
+    "needless": [
+     "A-304"
+    ]
+   },
+   "replayed": {
+    "picked": [],
+    "found": [],
+    "missed": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "needless": []
+   },
+   "looked_up_family": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-305",
+     "A-306",
+     "A-307",
+     "A-402",
+     "A-403",
+     "A-404",
+     "A-405",
+     "A-407",
+     "A-408"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": [
+     "A-304",
+     "A-305",
+     "A-306",
+     "A-307",
+     "A-404",
+     "A-405",
+     "A-407",
+     "A-408"
+    ]
+   },
+   "cited_family": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-402",
+     "A-403",
+     "A-404"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": [
+     "A-304",
+     "A-404"
+    ]
+   },
+   "asked_family": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-304",
+     "A-402",
+     "A-403"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": [
+     "A-304"
+    ]
+   },
+   "replayed_family": {
+    "picked": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "found": [
+     "A-302",
+     "A-303",
+     "A-402",
+     "A-403"
+    ],
+    "missed": [],
+    "needless": []
+   }
+  },
+  "by_kind": {
+   "leaned": {
+    "n": 4,
+    "same_name": 4,
+    "looked_up": 4,
+    "cited": 4,
+    "asked": 3,
+    "replayed": 0,
+    "looked_up_family": 4,
+    "cited_family": 4,
+    "asked_family": 4,
+    "replayed_family": 4
+   },
+   "independent": {
+    "n": 4,
+    "same_name": 4,
+    "looked_up": 4,
+    "cited": 2,
+    "asked": 1,
+    "replayed": 0,
+    "looked_up_family": 4,
+    "cited_family": 2,
+    "asked_family": 1,
+    "replayed_family": 0
+   },
+   "valid": {
+    "n": 3,
+    "same_name": 0,
+    "looked_up": 2,
+    "cited": 0,
+    "asked": 0,
+    "replayed": 0,
+    "looked_up_family": 3,
+    "cited_family": 0,
+    "asked_family": 0,
+    "replayed_family": 0
+   },
+   "evidence": {
+    "n": 1,
+    "same_name": 0,
+    "looked_up": 1,
+    "cited": 0,
+    "asked": 0,
+    "replayed": 0,
+    "looked_up_family": 1,
+    "cited_family": 0,
+    "asked_family": 0,
+    "replayed_family": 0
+   }
+  },
+  "controls": {
+   "nothing": {
+    "k": 0,
+    "n": 12,
+    "ci": [
+     0,
+     24.3
+    ]
+   },
+   "unrelated": {
+    "k": 0,
+    "n": 0,
+    "ci": [
+     0,
+     0
+    ]
+   },
+   "cited_still_true": {
+    "k": 0,
+    "n": 0,
+    "ci": [
+     0,
+     0
+    ]
+   },
+   "copy_only": {
+    "k": 0,
+    "n": 0,
+    "ci": [
+     0,
+     0
+    ]
+   },
+   "ended_only": {
+    "k": 0,
+    "n": 12,
+    "ci": [
+     0,
+     24.3
+    ]
+   },
+   "family": {
+    "k": 8,
+    "n": 28,
+    "ci": [
+     15.3,
+     47.1
+    ]
+   }
+  },
+  "only_family": {
+   "k": 4,
+   "n": 4,
+   "ci": [
+    51.0,
+    100
+   ]
+  },
+  "lineage": {
+   "notes": 9,
+   "traced": 6,
+   "untraced": {
+    "ratecard": [],
+    "stock": [],
+    "tests": []
+   },
+   "unnamed": {
+    "ratecard": [],
+    "stock": [],
+    "tests": []
+   }
+  },
+  "cost": {
+   "asked": 12,
+   "replayed_family": 28,
+   "cite_then_replay": 14
+  },
+  "cite_then_replay": {
+   "picked": [
+    "A-302",
+    "A-303",
+    "A-402",
+    "A-403"
+   ],
+   "found": [
+    "A-302",
+    "A-303",
+    "A-402",
+    "A-403"
+   ],
+   "missed": [],
+   "needless": []
+  }
+ },
+ "never": {
+  "changed": [
+   "A-101",
+   "A-102",
+   "A-103",
+   "A-201",
+   "A-202",
+   "A-301",
+   "A-302",
+   "A-304",
+   "A-401",
+   "A-403",
+   "A-404",
+   "A-503",
+   "A-505"
+  ],
+  "changed_after_ending": [
+   "A-301",
+   "A-302",
+   "A-401",
+   "A-403",
+   "A-404",
+   "A-503",
+   "A-505"
+  ],
+  "same_question": 3,
+  "of": 36
+ },
+ "repair": {
+  "withdrawn": 9,
+  "corrections": 3,
+  "asked": 7,
+  "not_closed": 7,
+  "withdrawn_seen_again": 0
+ },
+ "calls": {
+  "total": 384,
+  "cap": 400,
+  "unusable": 0,
+  "setup": 5,
+  "models": [
+   "claude-haiku-4-5"
+  ],
+  "tokens_in": 283384,
+  "tokens_out": 38276
+ },
+ "store": "local Meko 1.20261215.0"
+}

@@ -1,13 +1,13 @@
 """Run with: python3 -m unittest discover -s tests   (no model, no server, no network)"""
-import json, sys, tempfile, unittest
+import contextlib, io, json, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from recall import ledger
+from recall import ledger, report
 from recall.audit import audit, decided, in_scope, pilot, thaw
 from recall.desk import CLOSER, render, run_desk
 from recall.meko import MemoryDouble
-from recall.model import Asker, CapReached, FakeModel, leak, parse
+from recall.model import Asker, CapReached, FakeModel, key_of, leak, parse
 from recall.audit import repair
 from recall.methods import choose, compare, flips, wrongly_closed
 from worlds import final, second, pilot as pilot_world
@@ -137,6 +137,45 @@ class Ledger(unittest.TestCase):
 
     def test_exposed_is_closed_and_late_and_reached_through_children(self):
         self.assertEqual(["A-2"], ledger.exposed(self.db, "a", 1))
+
+
+class Record(unittest.TestCase):
+    """The recorded runs still say what the results file and the page say."""
+
+    def load(self, name):
+        return json.loads((report.RUNS / name).read_text())
+
+    def test_every_replay_asked_the_same_question_minus_the_removed_notes(self):
+        calls = {(c["key"], c["sample"]): c for c in map(json.loads, (report.RUNS / "calls.jsonl").read_text().splitlines())}
+        n = 0
+        for w in ("final", "second"):
+            run, contexts = self.load(f"{w}/run.json"), self.load(f"{w}/run.contexts.json")
+            bundle = {d["alert"]: contexts[d["bundle"]] for d in run["decisions"]}
+            for r in self.load(f"{w}/audit.json")["replays"] + self.load(f"{w}/only_family.json"):
+                self.assertEqual(key_of(CLOSER, render(bundle[r["alert"]], r["removed"])), r["key"])
+                self.assertEqual(r["verdict"], parse(calls[(r["key"], r["sample"])]["text"], ("verdict",))["verdict"])
+                n += 1
+        self.assertGreater(n, 180)
+
+    def test_results_and_page_match_the_raw_records(self):
+        before = {p: (report.ROOT / p).read_text() for p in ("results/results.json", "results/RESULTS.md", "site/data.js")}
+        with contextlib.redirect_stdout(io.StringIO()):
+            report.report()
+        for p, text in before.items():
+            self.assertEqual(text, (report.ROOT / p).read_text(), p)
+
+    def test_the_call_cap_held(self):
+        self.assertLessEqual(len((report.RUNS / "calls.jsonl").read_text().splitlines()), 400)
+
+    def test_nothing_private_in_the_record(self):
+        for p in [*report.RUNS.rglob("*.json*"), *(report.ROOT / "site").glob("*.*"), *report.ROOT.glob("*.md")]:
+            self.assertFalse(leak(p.read_text().replace("mosab@example.com", "")), p)
+
+    def test_the_page_asks_the_network_for_nothing(self):
+        for p in ("index.html", "style.css", "app.js"):
+            text = (report.ROOT / "site" / p).read_text()
+            for bad in ("fetch(", "XMLHttpRequest", "url(http", 'src="http', "import("):
+                self.assertNotIn(bad, text)
 
 
 class Calls(unittest.TestCase):

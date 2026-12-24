@@ -7,6 +7,7 @@
   repair     withdraw the families, store the corrections, ask again about the recalled alerts
   second     the second world: desk, then a shorter audit
   only       keep only the family, for each decision that flipped (both worlds)
+  export     copy the frozen contexts out of Meko into runs/, checked against their hashes
   report     compute the results and the page data from the raw records (no model, no Meko)
   dry-run    desk + audit with the fake model, in a temporary folder
 """
@@ -14,7 +15,7 @@ import json, sys, tempfile, time
 from pathlib import Path
 
 from worlds import final, second, pilot as pilot_world
-from .audit import audit, only_family, pilot, repair
+from .audit import audit, only_family, pilot, repair, thaw
 from .desk import ROOT, run_desk
 from .meko import Meko
 from .methods import choose
@@ -38,7 +39,7 @@ def main():
     if cmd == "report":
         from .report import report
         return report()
-    if cmd not in ("pilot", "desk", "audit", "never", "repair", "second", "only", "dry-run"):
+    if cmd not in ("pilot", "desk", "audit", "never", "repair", "second", "only", "export", "dry-run"):
         return print(__doc__)
     meko = Meko()
     if cmd == "dry-run":
@@ -50,6 +51,11 @@ def main():
             fixed = repair(run, w, meko, asker, choose(run, w, a))
             print(f"{len(fixed['withdrawn'])} memories withdrawn, {len(fixed['proposals'])} decisions proposed for reopening")
             print(f"{len(run['decisions'])} decisions, {len(a['asked'])} audited, {len(a['replays'])} replays, {asker.used} fake calls")
+        return
+    if cmd == "export":
+        for name in ("pilot/run", "final/run", "final/never", "second/run"):
+            run = load(f"{name}.json")
+            save(RUNS / f"{name}.contexts.json", {d["bundle"]: thaw(meko, run, d) for d in run["decisions"]})
         return
     asker = Asker(ClaudeCLI(tempfile.mkdtemp(prefix="recall-empty-")))
     try:
