@@ -4,13 +4,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from recall import ledger, report
-from recall.audit import audit, decided, in_scope, pilot, thaw
-from recall.desk import CLOSER, render, run_desk
-from recall.meko import MemoryDouble
-from recall.model import Asker, CapReached, FakeModel, key_of, leak, parse
-from recall.audit import repair
-from recall.methods import choose, compare, flips, wrongly_closed
-from worlds import final, second, pilot as pilot_world
+from recall.audit import audit, decided, pilot, recall
+from recall.desk import CLOSER, STYLES, render, run_desk
+from recall.meko import Meko, MekoError, MemoryDouble
+from recall.model import CAP, Asker, CapReached, FakeModel, key_of, leak, parse
+from recall.methods import compare, wrongly_closed
+from recall.notice import as_text, explain, from_meko, notice
+from recall.trace import NoRun, flips, read_run, recall_list, thaw
+from tests.check_lead import count
+from worlds import final, second, third, pilot as pilot_world
 
 
 def asker(model=None, cap=10_000):
@@ -44,6 +46,7 @@ class World(unittest.TestCase):
                 seen.append(user); return super().ask(system, user)
         w = final.build()
         run_desk(w, MemoryDouble(), asker(Spy()), "t")
+        run_desk(third.build(), MemoryDouble(), asker(Spy()), "u", "open", extra=third.build()["ordinary"])
         text = "\n".join(seen)
         for a in w["alerts"]:
             if a["why"]:
@@ -58,10 +61,11 @@ class World(unittest.TestCase):
 class Replay(unittest.TestCase):
     def setUp(self):
         self.w, self.meko, self.ask = final.build(), MemoryDouble(), asker()
-        self.run_ = run_desk(self.w, self.meko, self.ask, "t")
+        run_desk(self.w, self.meko, self.ask, "t")
+        self.run_ = read_run(self.meko, "t")
 
     def test_render_removes_exactly_one_line(self):
-        b = thaw(self.meko, self.run_, self.run_["decisions"][0])
+        b = thaw(self.meko, self.run_, self.run_["decisions"][0], CLOSER)
         gone = b["memories"][2]["id"]
         whole, less = render(b).split("\n"), render(b, [gone]).split("\n")
         self.assertEqual([l for l in whole if not l.startswith(f"[{gone}]")], less)
@@ -72,10 +76,21 @@ class Replay(unittest.TestCase):
         art = self.meko.packs[self.run_["datapacks"]["audit"]]["art"]
         art[d["bundle"]] = art[d["bundle"]].replace(b"ports", b"doors")
         with self.assertRaises(RuntimeError):
-            thaw(self.meko, self.run_, d)
+            thaw(self.meko, self.run_, d, CLOSER)
+
+    def test_every_decision_keeps_its_plan_reason_and_token_counts_in_meko(self):
+        for d in self.run_["decisions"]:
+            self.assertTrue(d["plan"] and d["reason"] and d["tokens_in"] and d["tokens_out"])
+            self.assertTrue(d["meko_log"]["agrees"])
+
+    def test_a_search_log_that_differs_from_the_desks_account_is_noticed(self):
+        for c in self.meko.packs["recall-t-desk"]["conv"].values():
+            if c["searches"]:
+                c["searches"][0]["memories"] = ["someone else"]
+        self.assertFalse(any(d["meko_log"]["agrees"] for d in read_run(self.meko, "t")["decisions"]))
 
     def test_audit_covers_every_exposed_decision_and_every_note_in_it(self):
-        a = audit(self.run_, self.w, self.meko, self.ask)
+        a = audit(self.meko, "t", self.w, self.ask)
         dec = {d["alert"]: d for d in self.run_["decisions"]}
         for s in a["scope"].values():
             for alert in s["exposed"]:
@@ -84,33 +99,54 @@ class Replay(unittest.TestCase):
                 self.assertEqual(set(dec[alert]["retrieved"]), {r["removed"][0] for r in reps if r["condition"] == "without_one"})
 
     def test_a_third_sample_only_when_two_disagree(self):
-        b = thaw(self.meko, self.run_, self.run_["decisions"][0])
-        steady = asker()
-        self.assertEqual(2, len(decided(steady, "x", b, [], "c")))
-        flaky = asker(FakeModel(noise=lambda n: n == 1))
-        self.assertEqual(3, len(decided(flaky, "x", b, [], "c")))
+        b = thaw(self.meko, self.run_, self.run_["decisions"][0], CLOSER)
+        self.assertEqual(2, len(decided(asker(), "x", b, [], "c", CLOSER)))
+        self.assertEqual(3, len(decided(asker(FakeModel(noise=lambda n: n == 1)), "x", b, [], "c", CLOSER)))
 
     def test_pilot_rule_stops_on_a_noisy_model(self):
-        w = pilot_world.build()
-        m = MemoryDouble()
-        run = run_desk(w, m, asker(), "p")
-        noisy = pilot(run, w, m, asker(FakeModel(noise=lambda n: n % 2 == 0)))
-        self.assertFalse(noisy["go"])
+        w, m = pilot_world.build(), MemoryDouble()
+        run_desk(w, m, asker(), "p")
+        about = {a["id"]: a["about"] for a in w["alerts"]}
+        self.assertFalse(pilot(read_run(m, "p"), m, asker(FakeModel(noise=lambda n: n % 2 == 0)), about=about)["go"])
 
-
-    def test_methods_and_repair_run_end_to_end(self):
-        for w, short in ((self.w, False), (second.build(), True)):
-            m, ask = MemoryDouble(), asker()
-            run = run_desk(w, m, ask, "e")
-            a = audit(run, w, m, ask, short=short)
-            table = compare(run, w, a)
+    def test_desk_audit_recall_end_to_end(self):
+        for module, style, repeats in ((final, "strict", "full"), (second, "strict", "short"), (third, "open", "single")):
+            w, m, ask = module.build(), MemoryDouble(), asker()
+            run_desk(w, m, ask, "e", style, extra=w.get("ordinary", ()))
+            audit(m, "e", w, ask, style, repeats)
+            recall(m, "e", w, ask, style)
+            run, a, items = from_meko(m, "e")
             wrong = wrongly_closed(run, w)
-            for row in table.values():
+            for row in compare(run, w, a).values():
                 self.assertEqual(sorted(wrong), sorted(row["found"] + row["missed"]))
-            picks = choose(run, w, a)
-            fixed = repair(run, w, m, ask, picks)
-            for p in fixed["proposals"]:
-                self.assertFalse(set(p["retrieved"]) & set(fixed["withdrawn"]))
+            gone = {s["memory"] for s in a["steps"] if s["step"] == "withdraw"}
+            self.assertEqual({i for s in a["scope"].values() for i in s["family"]}, gone)
+            for r in a["again"]:
+                self.assertFalse(set(r["retrieved"]) & gone)
+            self.assertEqual(sorted({r["alert"] for n in items for r in n["reopen"]}), sorted(r["alert"] for r in a["again"]))
+            if style == "open":  # shared through collective memory, corrected there too
+                self.assertEqual(7, sum(x["collective"] for x in run["memories"]))
+                self.assertEqual(3, sum(t.startswith("Correction") for t in m.collective(run["datapacks"]["desk"]).values()))
+                self.assertTrue(all(s["state"] in ("taught", None) for s in a["steps"] if s["step"] == "gap"))
+
+    def test_a_stopped_recall_carries_on(self):
+        w, m, ask = third.build(), MemoryDouble(), asker()
+        run_desk(w, m, ask, "s", "open")
+        audit(m, "s", w, ask, "open", "single")
+        whole, n = m.delete_memory, [0]
+        def fails_once(*a):
+            n[0] += 1
+            if n[0] == 2:
+                raise MekoError("gone away")
+            return whole(*a)
+        m.delete_memory = fails_once
+        with self.assertRaises(MekoError):
+            recall(m, "s", w, ask, "open")
+        recall(m, "s", w, ask, "open")
+        steps = from_meko(m, "s")[1]["steps"]
+        self.assertEqual(3, sum(s["step"] == "correct" for s in steps))
+        with self.assertRaises(RuntimeError):
+            recall(m, "s", w, ask, "open")
 
     def test_majority(self):
         s = lambda *v: [dict(verdict=x) for x in v]
@@ -164,6 +200,29 @@ class Record(unittest.TestCase):
         for p, text in before.items():
             self.assertEqual(text, (report.ROOT / p).read_text(), p)
 
+    def test_the_sentence_at_the_top_counted_independently(self):
+        n, s = count(), json.loads((report.ROOT / "results/results.json").read_text())["settings"][0]
+        self.assertEqual((n["wrong"], n["saw_copy"], n["changed_alone_with_copy"], n["changed_family"]), (s["wrong"], s["saw_copy"], s["original_with_copy"]["k"], s["family"]["k"]))
+
+    def test_what_meko_holds_is_what_was_first_recorded(self):
+        same = ("alert", "verdict", "reason", "retrieved", "relied_on", "bundle", "key", "call")
+        for old, new in (("final", "first"), ("second", "second")):
+            run, meko = self.load(f"{old}/run.json"), self.load(f"meko/{new}.json")
+            self.assertEqual([[d[k] for k in same] for d in run["decisions"]], [[d[k] for k in same] for d in meko["run"]["decisions"]])
+            rows = lambda a: sorted((r["alert"], r["condition"], r["removed"], r["sample"], r["verdict"], r["call"]) for r in a["replays"])
+            self.assertEqual(rows(self.load(f"{old}/audit.json")), rows(meko["audit"]))
+
+    def test_third_run_and_open_check_against_the_raw_answers(self):
+        calls = {c["n"]: c for c in map(json.loads, (report.RUNS / "calls.jsonl").read_text().splitlines())}
+        d, closer = self.load("meko/third.json"), STYLES["open"]["closer"]
+        contexts = {x["alert"]: d["contexts"][x["bundle"]] for x in d["run"]["decisions"]}
+        for r in d["audit"]["replays"]:
+            self.assertEqual(key_of(closer, render(contexts[r["alert"]], r["removed"])), r["key"])
+        answers = d["run"]["decisions"] + d["audit"]["replays"] + d["audit"]["again"] + [a for arm in self.load("open-check.json")["arms"] for x in arm["decisions"] for a in x["answers"]]
+        for r in answers:
+            self.assertEqual((r["key"], r["verdict"]), (calls[r["call"]]["key"], parse(calls[r["call"]]["text"], ("verdict",))["verdict"]))
+        self.assertGreater(len(answers), 200)
+
     def test_the_call_cap_held(self):
         self.assertLessEqual(len((report.RUNS / "calls.jsonl").read_text().splitlines()), CAP)
 
@@ -176,6 +235,24 @@ class Record(unittest.TestCase):
             text = (report.ROOT / "site" / p).read_text()
             for bad in ("fetch(", "XMLHttpRequest", "url(http", 'src="http', "import("):
                 self.assertNotIn(bad, text)
+
+
+class Ways(unittest.TestCase):
+    def test_a_missing_meko_is_explained(self):
+        for m, words in ((lambda: Meko("http://127.0.0.1:9/mcp", "x").version(), "meko start"), (lambda: Meko("https://example.com/mcp", "x"), "local Meko only")):
+            with self.assertRaisesRegex(MekoError, words):
+                m()
+
+    def test_a_run_that_is_not_there_says_how_to_get_it(self):
+        with self.assertRaisesRegex(NoRun, "recall restore third"):
+            read_run(MemoryDouble(), "third")
+
+    def test_one_decision_in_words(self):
+        d = json.loads((report.RUNS / "meko/third.json").read_text())
+        text = explain(d["run"], d["audit"], "A-503")
+        for part in ("1. ASKED", "2. CAME BACK", "3. CONCLUDED", "4. WHAT CARRIED IT", "collective memory", "without nothing: Close"):
+            self.assertIn(part, text)
+        self.assertIn("A-503", as_text(notice(d["run"], d["audit"])))
 
 
 class Calls(unittest.TestCase):

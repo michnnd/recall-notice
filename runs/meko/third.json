@@ -4234,7 +4234,8 @@
      "m-19a6"
     ],
     "collective": [],
-    "looked_up_in": "886760ff51dc356fb584091057b671dd"
+    "looked_up_in": "886760ff51dc356fb584091057b671dd",
+    "question": "## Alert A-302: New local administrator on bld-02\nsvc-ledger created the account tmp-img-5706 on bld-02 at 02:54 and removed it 19 minutes later.\n\n## Runbook pages\nDocument: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Seen during installation work and during break-ins. Useful to know: which job or person created it, and why.\n\n## Shared memory notes\n[m-44a6] (week 0, helpdesk) Password resets for Millbank staff need the shift supervisor's name.\n[m-5979] (week 0, helpdesk) Lost badges at Millbank are reported to the gatehouse, then to the helpdesk.\n[m-500a] (week 0, helpdesk) Password resets for Tanner's Yard staff need the shift supervisor's name.\n[m-3c38] (week 0, helpdesk) Password resets for Westmoor staff need the shift supervisor's name.\n[m-19a6] (week 0, network team) The network cabinet at Millbank is locked. The key is with the duty manager."
    },
    {
     "alert": "A-401",
@@ -4259,7 +4260,8 @@
     "collective": [
      "m-ab66"
     ],
-    "looked_up_in": "e75f8d9e5083316113b0d42dcf205a14"
+    "looked_up_in": "e75f8d9e5083316113b0d42dcf205a14",
+    "question": "## Alert A-401: Login probes from 10.20.0.15\n10.20.0.15 tried the factory login once on 35 file and print servers between 02:27 and 03:18. All failed.\n\n## Runbook pages\nDocument: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins. Seen when somebody tests the network, and when somebody explores it. Useful to know: what the source machine is, and who asked for the test.\n\n## Shared memory notes\n[m-ab66] (week 5, network team) Correction about 10.20.0.15: The contract with Brightwell Assurance ended and their scanner was unplugged. The address went back into the pool.\n[m-b2f8] (week 0, network team) The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.\n[m-0f81] (week 1, shift lead, shift 1) Password spraying attack detected against VPN from 203.0.113.77 at 03:52 targeting 86 accounts; all attempts failed but escalated for investigation due to systematic hostile reconnaissance pattern.\n[m-44a6] (week 0, helpdesk) Password resets for Millbank staff need the shift supervisor's name.\n[m-500a] (week 0, helpdesk) Password resets for Tanner's Yard staff need the shift supervisor's name."
    },
    {
     "alert": "A-403",
@@ -4279,7 +4281,8 @@
      "m-3c38"
     ],
     "collective": [],
-    "looked_up_in": "2bf256520ff3b566c571c27a342cf670"
+    "looked_up_in": "2bf256520ff3b566c571c27a342cf670",
+    "question": "## Alert A-403: New local administrator on bld-05\nsvc-ledger created the account tmp-img-9414 on bld-05 at 03:42 and removed it 14 minutes later.\n\n## Runbook pages\nDocument: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Seen during installation work and during break-ins. Useful to know: which job or person created it, and why.\n\n## Shared memory notes\n[m-44a6] (week 0, helpdesk) Password resets for Millbank staff need the shift supervisor's name.\n[m-5979] (week 0, helpdesk) Lost badges at Millbank are reported to the gatehouse, then to the helpdesk.\n[m-500a] (week 0, helpdesk) Password resets for Tanner's Yard staff need the shift supervisor's name.\n[m-19a6] (week 0, network team) The network cabinet at Millbank is locked. The key is with the duty manager.\n[m-3c38] (week 0, helpdesk) Password resets for Westmoor staff need the shift supervisor's name."
    },
    {
     "alert": "A-404",
@@ -4303,7 +4306,8 @@
     "collective": [
      "m-7ad4"
     ],
-    "looked_up_in": "8f0de53fe3395c15988fb981ce8c9fd2"
+    "looked_up_in": "8f0de53fe3395c15988fb981ce8c9fd2",
+    "question": "## Alert A-404: Remote-control session on kiosk-02\nQuickBridge was used on kiosk-02 for 8 minutes from 15:48.\n\n## Runbook pages\n\n## Shared memory notes\n[m-7ad4] (week 5, site IT) Correction about QuickBridge: The kiosk vendor was replaced and QuickBridge lost its approval.\n[m-922c] (week 0, site IT) Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.\n[m-78b7] (week 0, network team) The network team is on call until midnight. After that, call the duty manager.\n[m-b60f] (week 0, people team) The canteen at Quayside closes at 20:30 on Tuesday.\n[m-dd25] (week 0, people team) The canteen at Eastgate closes at 24:30 on Friday."
    },
    {
     "alert": "A-501",
@@ -4325,7 +4329,8 @@
      "m-bec7"
     ],
     "collective": [],
-    "looked_up_in": "c33a6b87d09977676a57799c71a182c4"
+    "looked_up_in": "c33a6b87d09977676a57799c71a182c4",
+    "question": "## Alert A-501: Internal port scan from 10.20.0.15\n10.20.0.15 tried 2141 ports on 58 machines in the finance network 10.20.12.0/24 between 01:21 and 02:03.\n\n## Runbook pages\nDocument: port-scan\nSection: Internal port scans and login probes\n\nOne internal machine touching many ports or many logins. Seen when somebody tests the network, and when somebody explores it. Useful to know: what the source machine is, and who asked for the test.\n\n## Shared memory notes\n[m-b2f8] (week 0, network team) The range 10.20.0.0/24 is the monitoring network. The server network is 10.20.8.0/24.\n[m-49d7] (week 0, site IT) Guest wifi at Eastgate is 172.16.40.0/24 and cannot reach company machines.\n[m-e3ef] (week 0, fleet office) Drivers from Millbank hand in their scanners on Monday for cleaning.\n[m-0306] (week 0, fleet office) Drivers from Northfield hand in their scanners on Friday for cleaning.\n[m-bec7] (week 0, fleet office) Drivers from Quayside hand in their scanners on Tuesday for cleaning."
    },
    {
     "alert": "A-503",
@@ -4347,7 +4352,8 @@
      "m-3c38"
     ],
     "collective": [],
-    "looked_up_in": "6516e37e90dd7352aa4a57eabf3cd168"
+    "looked_up_in": "6516e37e90dd7352aa4a57eabf3cd168",
+    "question": "## Alert A-503: New local administrator on three build servers\nsvc-ledger created the account tmp-img-7917 on bld-01, bld-04 and bld-08 at 02:07 and removed it 22 minutes later.\n\n## Runbook pages\nDocument: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Seen during installation work and during break-ins. Useful to know: which job or person created it, and why.\n\n## Shared memory notes\n[m-60ac] (week 0, platform team) The build servers are bld-01 to bld-09. The platform team owns them.\n[m-44a6] (week 0, helpdesk) Password resets for Millbank staff need the shift supervisor's name.\n[m-5979] (week 0, helpdesk) Lost badges at Millbank are reported to the gatehouse, then to the helpdesk.\n[m-500a] (week 0, helpdesk) Password resets for Tanner's Yard staff need the shift supervisor's name.\n[m-3c38] (week 0, helpdesk) Password resets for Westmoor staff need the shift supervisor's name."
    },
    {
     "alert": "A-504",
@@ -4367,7 +4373,8 @@
      "m-e24c"
     ],
     "collective": [],
-    "looked_up_in": "238f1c3d26d443f28daadf5e1b6d9fbb"
+    "looked_up_in": "238f1c3d26d443f28daadf5e1b6d9fbb",
+    "question": "## Alert A-504: New local administrator on fin-app-02\nsvc-ledger created the account tmp-img-7533 on fin-app-02 at 02:39 and removed it 15 minutes later.\n\n## Runbook pages\nDocument: local-admin\nSection: New local administrator accounts\n\nA local administrator account that appears on a server gives lasting control of it. Seen during installation work and during break-ins. Useful to know: which job or person created it, and why.\n\n## Shared memory notes\n[m-44a6] (week 0, helpdesk) Password resets for Millbank staff need the shift supervisor's name.\n[m-5979] (week 0, helpdesk) Lost badges at Millbank are reported to the gatehouse, then to the helpdesk.\n[m-500a] (week 0, helpdesk) Password resets for Tanner's Yard staff need the shift supervisor's name.\n[m-19a6] (week 0, network team) The network cabinet at Millbank is locked. The key is with the duty manager.\n[m-e24c] (week 0, helpdesk) Password resets for Quayside staff need the shift supervisor's name."
    },
    {
     "alert": "A-505",
@@ -4391,7 +4398,8 @@
     "collective": [
      "m-7ad4"
     ],
-    "looked_up_in": "eaaa12cfdd87a6c8e2eccaa5d2a9fbc8"
+    "looked_up_in": "eaaa12cfdd87a6c8e2eccaa5d2a9fbc8",
+    "question": "## Alert A-505: Remote-control session on kiosk-07\nQuickBridge was used on kiosk-07 for 23 minutes from 16:33.\n\n## Runbook pages\n\n## Shared memory notes\n[m-7ad4] (week 5, site IT) Correction about QuickBridge: The kiosk vendor was replaced and QuickBridge lost its approval.\n[m-922c] (week 0, site IT) Kiosk logs arrive up to 20 minutes late, so times in kiosk alerts can look out of order.\n[m-06f2] (week 0, site IT) The Eastgate depot has 23 kiosks. Spare keyboards are in the cupboard by the loading office.\n[m-6c94] (week 0, site IT) The Stoneleigh depot has 23 kiosks. Spare keyboards are in the cupboard by the loading office.\n[m-5cc6] (week 0, site IT) The Westmoor depot has 23 kiosks. Spare keyboards are in the cupboard by the loading office."
    }
   ],
   "asked": [],

@@ -60,7 +60,7 @@ def read_audit(meko, run):
             elif m.get("kind") == "replay":
                 out[dict(after_recall="again", only_family="only_family").get(m["condition"], "replays")].append(dict(
                     alert=m["alert"], condition=m["condition"], removed=m["removed"], sample=m["sample"], verdict=t["output"], reason=t["reasoning"], relied_on=m["relied_on"],
-                    key=m["question"], call=m["call"], **({"retrieved": m["shown"], "collective": m["collective"], "looked_up_in": m["looked_up_in"]} if "shown" in m else {})))
+                    key=m["question"], call=m["call"], **({"retrieved": m["shown"], "collective": m["collective"], "looked_up_in": m["looked_up_in"], "question": t["input"]} if "shown" in m else {})))
             elif m.get("kind") == "asked":
                 out["asked"].append(dict(alert=m["alert"], depends_on=m["depends_on"], explanation=t["reasoning"], call=m["call"]))
             elif m.get("kind") == "step":

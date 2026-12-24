@@ -1,90 +1,134 @@
 # Recall Notice
 
-When a car part turns out faulty, the maker recalls the right cars.
-**When a shared memory turns out wrong, which decisions do you recall?**
+**We deleted the bad memory. Nothing changed. It had already been copied.**
+
+AI agents on a security alert desk share one memory, kept in [Meko](https://github.com/yugabyte/meko). One fact in it goes out of date, nobody tells the agents, and they go on closing alerts because of it. Recall Notice reads Meko's record of every decision, follows the copies of the bad memory, asks each decision again without them, and writes the list of decisions to reopen.
 
 ContextCon, theme 7: Show Your Work. Entrant: Mosab. Built with AI (Claude, by Anthropic).
 
-Open `site/index.html`. It needs no server, no key and no network.
+Open `site/index.html`. It needs no server, no account and no network.
 
-## The problem
+## What we found
 
-AI agents on a security alert desk share a memory. One note says that a service account creates administrator accounts every night, and that this is expected. It was true. In week 3 the job was switched off, nobody told the memory, and the agents went on closing alerts because of it.
+In the first two runs, 11 alerts were closed by mistake after a fact had gone out of date. Ten of those decisions had also seen a copy: a note in which another agent had written the same fact down again.
 
-A trace shows which notes an agent was given. It does not show which note changed the answer. And deleting the wrong note is not enough, because other agents have already written it down again in their own words.
+- **Deleting the original changed 0 of those 10.**
+- Deleting the original and its copies changed 11 of 11 wrong closings, and 0 of 14 correct ones.
 
-## What it does
+`python3 tests/check_lead.py` counts this again from the raw records, with none of the project's own code.
 
-1. **Freeze.** Every decision's exact context is stored by its SHA-256 when the decision is made.
-2. **Trace the copies.** From the ended note, a SQL query follows every note written from decisions that relied on it, and so on down.
-3. **Take the family away and ask again.** Same alert, same runbook page, same other notes. If the verdict changes, those notes carried it.
-4. **Write the recall notice.** The decisions to reopen, the notes to withdraw, a proposed new verdict. A person approves; the program changes no decision.
+**Did our instructions cause it?** The first closer prompt says "If nothing explains the activity, do not close it", so taking every explanation away nearly forces a change. The shift lead was asked for notes "so that later shifts can handle similar alerts faster", which invites copying. So we removed both, removed the closing rules from the reference pages, fixed the pass mark, and asked again:
 
-## What happened
+| Setting | Closed by mistake | Changed without the original, if a copy was seen | Changed without the copies too | Correct closings changed | Repeats changed |
+|---|---|---|---|---|---|
+| Runs 1 and 2, first instructions, Haiku 4.5 | 11 | 0 of 10 | **11 of 11** | 0 of 14 | 0 of 38 |
+| Same decisions, open instructions, Haiku 4.5 | 10 | 0 of 9 | **10 of 10** | 0 of 14 | 0 of 10 |
+| Same decisions, open instructions, Sonnet 5.6 | 11 | 2 of 10 | **11 of 11** | 0 of 14 | 0 of 11 |
+| Run 3, open instructions from the first alert on, Haiku 4.5 | 8 | 3 of 7 | **8 of 8** | 0 of 4 | 0 of 12 |
 
-Two invented worlds, 60 alerts. In them, 11 alerts were wrongly closed after a note had ended.
+The copies finding held everywhere. "Deleting the original changes nothing" got weaker in run 3. With open instructions, almost every new verdict is "ask the owner", not "escalate".
 
-| Taken out of the context | Wrong closings that change | Correct closings that change |
-|---|---|---|
-| The ended note alone | 1 of 11 | 0 of 13 (one saw only copies) |
-| The ended note and its copies | **11 of 11** | **0 of 14** |
+**The cheap rival nearly ties.** Going by what the agent says it relied on also finds every wrong closing, for free. It would reopen 4 of 14, 8 of 14, 2 of 14 and 3 of 4 correct ones. Use it as the shortlist and ask again only about those.
 
-- **Nothing taken out:** 0 of 38 repeats changed.
-- **An unrelated note taken out:** 0 of 27 changed.
-- **The notes never written at all:** the first world was run again without them. The same 7 later decisions came out differently, no others.
-- **The cheap rival nearly ties.** Going by what the agent said it relied on also finds 11 of 11 and costs nothing extra. It would reopen 4 correct decisions for nothing. The replay's advantage rests on those 4. The sensible use is both: citations as the shortlist, replay to confirm.
+All numbers: [results/RESULTS.md](results/RESULTS.md). What to doubt: [NOTES.md](NOTES.md). What was fixed before each run: [PLAN.md](PLAN.md); the git history shows the order.
 
-All numbers, with intervals and the other methods: [results/RESULTS.md](results/RESULTS.md). What to doubt: [NOTES.md](NOTES.md). What was fixed before each run: [PLAN.md](PLAN.md); the git history shows the order.
+## What Meko does that a file could not
 
-## How Meko is used
-
-A local, open-source Meko (1.20261215.0). Nothing was run on Meko Cloud.
-
-| Part | Use here |
+| Meko | Use here |
 |---|---|
-| Shared memory | Exceptions, facts and shift notes, with their parents in `metadata` |
-| `context_search` | One look-up per alert returns both the notes and the runbook page |
-| Knowledge base | 13 runbook pages |
-| Conversations with reasoning | One per alert: the verdict, the reason, the notes shown and cited, the hash of the context |
-| Artifacts | The frozen contexts. A replay starts by fetching one by its hash and proving that it gives back the exact question asked |
-| Two datapacks | `desk`, where the agents work, and `audit`, which they are not given |
-| `memory_delete_by_id`, `memory_add` | After a recall: withdraw the family, store the correction, look up again |
+| Collective memory (`memory_promote`) | The seven standing exceptions are promoted, so every agent finds them. The desk agents find them there; the recall withdraws them there and promotes the corrections |
+| Shared memory (`memory_add`, `context_search`) | The shift lead's notes, among 150 ordinary facts. Each alert is a search over all of it, and over the reference pages |
+| Its own search log | Meko records what each search returned, whatever the agent says. The two accounts agree for 36 of 36 decisions in run 3 |
+| Conversations with `plan` and `reasoning` | One per alert: what was asked, what came back, the verdict and why. One per audit: each question asked again and its answer |
+| Artifacts | The exact text each agent read, stored under its SHA-256. An audit starts by fetching it and proving that it gives back the recorded question |
+| Context gaps | Meko lists questions it answered poorly; the correction is taught there |
 
-Meko goes from an alert to the notes that fit it. An audit goes the other way, from a note to every decision it touched and through its copies. That is a recursive join, kept in a small SQL ledger (`sql/`). It runs on SQLite; the same files were checked on Postgres 17.
+**The notice is built from Meko alone.** `python3 tests/check_meko_alone.py` copies the project without a single record file and rebuilds the notice and one explained decision from Meko.
+
+What did not work, or is not there:
+
+- **Corrections did not reach the agents.** After the recall in run 3, only 3 of 8 new look-ups found the correction. No withdrawn note came back, and 7 of 8 alerts were no longer closed, but A-401 was closed again with the correction in view.
+- The gap list called our questions "weak" both before and after the recall, so it did not notice the difference.
+- The local version offers no `track_token_usage` and no self-learning tools. Token counts are kept in each turn's metadata; on a Meko that has the tool, the code calls it. That call has not been tested.
+- A promoted memory can only be withdrawn over REST, not by an agent's tool.
+- Following copies is a recursive query. The local Meko gives no SQL access, so it runs beside it on SQLite, built from Meko each time (`sql/`). The same files were checked on Postgres 17.
+
+## One decision in two minutes
+
+On the page: "A-503, explained from its trace in Meko". In a terminal, with the run in your Meko:
+
+```sh
+python3 -m recall explain third A-503
+```
 
 ## Run it
 
-Python 3.11 or newer, no packages.
+Python 3.11 or newer, no packages. No account and no key for any of this.
+
+**Without Meko**
 
 ```sh
-python3 -m unittest discover -s tests     # 23 tests, no model, no server
-python3 -m recall report                  # recompute every number and the page from the raw records
+python3 -m unittest discover -s tests -t .   # no model, no server
+python3 -m recall report                     # recompute every number and the page from the records
+python3 tests/check_lead.py                  # the sentence at the top, counted independently
 ```
 
-With a local Meko running (`MEKO_URL`, `MEKO_TOKEN_FILE`):
+**Run it on your own Meko.** macOS on Apple Silicon, or Linux.
+
+The usual way is Meko's own installer, which sets it up as a login service:
 
 ```sh
-python3 -m recall dry-run                 # the whole path on real Meko with a fake model: free
-python3 -m recall desk                    # the first world, then: audit, never, repair, second, only, export
+curl -fsSL https://mekodata.ai/install.sh | sh
+export MEKO_TOKEN=$(meko token)              # the default address is http://127.0.0.1:7777/mcp
 ```
 
-`desk` and the commands after it use the Claude Code command line and your own subscription. Answers already in `runs/calls.jsonl` are reused, and the program stops at 400 calls. To start afresh, move `runs/` away.
+This project was recorded the other way, in one folder that you can delete afterwards. Use the file for your system (`darwin-arm64`, `linux-x64` or `linux-arm64`):
+
+```sh
+V=1.20261215.0
+curl -fLO https://github.com/yugabyte/meko/releases/download/meko-v$V/meko-$V-darwin-arm64.tar.gz
+tar xzf meko-$V-darwin-arm64.tar.gz
+MEKO_SECRETS=file ./meko-$V/bin/meko serve --data-dir "$PWD/meko-data" --port 7793
+```
+
+and in a second terminal:
+
+```sh
+export MEKO_URL=http://127.0.0.1:7793/mcp
+export MEKO_TOKEN=$(cat meko-data/client.token)
+```
+
+Then:
+
+```sh
+python3 -m recall restore third              # puts the recorded run into your Meko; no model is asked
+python3 -m recall explain third A-503
+python3 -m recall notice third
+python3 tests/check_meko_alone.py            # the same notice, from a copy with no records
+python3 -m recall dry-run                    # the whole path with a fake model
+```
+
+`restore` really runs each search, but hands the desk the recorded context, because Meko's ranking can differ a little from one store to the next. It says how many searches came back the same.
+
+**Asking a model again.** `third` and `open-check` use the Claude Code command line and your own subscription. Answers already in `runs/calls.jsonl` are reused, and the program stops at 644 calls. To start afresh, move `runs/` away.
 
 ## What is where
 
 | | |
 |---|---|
 | `recall/desk.py` | look up, decide, freeze, hand over |
-| `recall/audit.py` | replay with notes taken out; repair |
-| `recall/methods.py` | the ways of choosing what to reopen |
+| `recall/trace.py` | read a run back out of Meko |
+| `recall/audit.py` | ask again with notes taken out; the recall |
+| `recall/notice.py` | the notice, and one decision explained |
+| `recall/opencheck.py`, `recall/robust.py` | the same decisions with open instructions, on two models; the table above |
 | `recall/report.py` | every number, from `runs/` |
 | `worlds/` | the invented alerts and the hidden answer key |
-| `runs/` | raw records: all 384 calls, every decision, replay and frozen context |
+| `runs/` | all 615 model calls, and each run as read back from Meko (`runs/meko/`) |
 
 ## Prior work
 
-- [ContextCite](https://arxiv.org/abs/2409.00729) (Cohen-Wang and others): finds which parts of a context led to an answer by leaving parts out. The replay is a simple form of that idea.
-- [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410) (Chen and others, Anthropic): models often do not mention a hint they used. It is the reason citations are tested here and not trusted. In these runs the citations turned out to be fairly good.
+- [ContextCite](https://arxiv.org/abs/2409.00729) (Cohen-Wang and others): finds which parts of a context led to an answer by leaving parts out. Asking again without a note is a simple form of that idea.
+- [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410) (Chen and others, Anthropic): models often do not mention a hint they used. It is the reason citations are tested here and not trusted. In these runs they turned out to be fairly good.
 - Two other ContextCon entries work near this problem: [OneWitness](https://github.com/duolaAmengweb3/onewitness), on how a bad note spreads, and [Rearview](https://github.com/faazkhn/rearview), which re-judges old decisions when a new pattern is learned.
 
 New here: testing which shared memory caused a decision with the agents' own model, following its copies, and turning the answer into a list of decisions to reopen.

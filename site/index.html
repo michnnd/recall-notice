@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recall Notice</title>
-<meta name="description" content="When a shared memory goes out of date, which decisions have to be reopened? A recorded experiment you can take apart.">
+<meta name="description" content="We deleted the bad memory. Nothing changed. It had already been copied. A recorded experiment on shared agent memory in Meko.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f6b8bf' d='M5 1h10v11H5z'/%3E%3Cpath fill='%23f7e27a' d='M3 2.500h10v11H3z'/%3E%3Cpath fill='%23fff' stroke='%23192045' d='M1.500 4.500h9v10h-9z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,54 +12,60 @@
 <header class="top">
   <h1>Recall Notice</h1>
   <div class="lede">
-    <p>When a car part turns out faulty, the maker recalls the right cars. <strong>When a shared memory turns out wrong, which decisions do you recall?</strong></p>
-    <p>AI agents on a security alert desk closed the alert below because of a note that was no longer true. Take the note away and see what happens to the verdict.</p>
+    <p class="find">We deleted the bad memory. Nothing changed. It had already been copied.</p>
+    <p id="lede"></p>
   </div>
 </header>
 
 <main>
 <section id="desk" aria-label="One decision, taken apart">
+  <div class="table">
+    <div class="left">
+      <article class="sheet" id="sheet"></article>
+      <div class="outcome">
+        <div id="outcome" aria-live="polite"></div>
+        <div class="moves" id="moves"></div>
+        <div id="because"></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h2>What the agent was shown from shared memory</h2>
+      <ol class="slips" id="slips"></ol>
+    </div>
+  </div>
   <div class="picker">
-    <label for="pick">Decision</label>
+    <label for="pick">Look at another decision</label>
     <select id="pick"></select>
     <button type="button" id="prev">Previous</button>
     <button type="button" id="next">Next</button>
   </div>
-  <div class="table">
-    <article class="sheet" id="sheet"></article>
-    <div class="outcome" id="outcome" aria-live="polite"></div>
-    <div class="notes">
-      <h2 id="notes-title">What the agent was shown from shared memory</h2>
-      <div class="moves" id="moves"></div>
-      <ol class="slips" id="slips"></ol>
-    </div>
-  </div>
+</section>
+
+<section id="trace" aria-labelledby="trace-title">
+  <h2 id="trace-title"></h2>
+  <p class="intro" id="trace-intro"></p>
+  <ol class="walk" id="walk"></ol>
 </section>
 
 <section id="family" aria-labelledby="family-title">
   <h2 id="family-title"></h2>
   <p class="intro" id="family-intro"></p>
-  <div class="tabs" id="family-tabs" role="group" aria-label="Ended note"></div>
+  <div class="tabs" id="family-tabs" role="group" aria-label="Outdated note"></div>
   <ol class="chain" id="chain"></ol>
   <p class="heard" id="heard"></p>
 </section>
 
-<section id="recall" aria-labelledby="recall-title">
-  <h2 id="recall-title">Which decisions go back?</h2>
-  <p class="intro" id="recall-intro"></p>
-  <div class="recall-cols">
-    <fieldset class="methods" id="methods"><legend>Reopen a decision if</legend></fieldset>
-    <div>
-      <p class="tally" id="tally" aria-live="polite"></p>
-      <div class="weeks" id="weeks"></div>
-      <p class="key" id="key"></p>
-    </div>
-  </div>
+<section id="cause" aria-labelledby="cause-title">
+  <h2 id="cause-title">Did our own instructions cause this?</h2>
+  <div class="cause" id="cause-text"></div>
+  <div class="scroll"><table class="settings" id="settings"></table></div>
+  <div class="cause" id="cause-after"></div>
 </section>
 
 <section id="notice" aria-labelledby="notice-title">
   <div class="paper" id="paper"></div>
   <div class="paper-tools">
+    <div id="recalled"></div>
     <button type="button" id="check">Check the evidence</button>
     <button type="button" id="save">Save the evidence</button>
     <button type="button" id="print">Print the notice</button>
@@ -67,15 +73,33 @@
   </div>
 </section>
 
-<section id="doubt" aria-labelledby="doubt-title">
-  <h2 id="doubt-title">Ways this could have been wrong</h2>
-  <div id="tests"></div>
-</section>
-
 <section id="about" aria-labelledby="about-title">
-  <h2 id="about-title">What you are looking at</h2>
+  <h2 id="about-title">What Meko does here, and what it does not</h2>
   <div class="about" id="about-text"></div>
 </section>
+<section id="more">
+  <details id="recall">
+    <summary>All decisions of this run, and other ways to choose what to reopen</summary>
+    <p class="intro" id="recall-intro"></p>
+    <div class="recall-cols">
+      <fieldset class="methods" id="methods"><legend>Reopen a decision if</legend></fieldset>
+      <div>
+        <p class="tally" id="tally" aria-live="polite"></p>
+        <div class="weeks" id="weeks"></div>
+        <p class="key" id="key"></p>
+      </div>
+    </div>
+  </details>
+  <details id="doubt">
+    <summary>Ways this could have been wrong</summary>
+    <div id="tests"></div>
+  </details>
+  <details id="limits">
+    <summary>Limits and earlier work</summary>
+    <div class="about" id="limits-text"></div>
+  </details>
+</section>
+
 </main>
 
 <footer>

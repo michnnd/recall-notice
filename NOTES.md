@@ -1,12 +1,18 @@
 # Notes and limits
 
-**Small numbers.** 11 wrong closings, 14 correct ones that saw the same notes, one small model. "0 of 38" is still compatible with a true rate of up to about 9%. The gap between replaying and citing is 4 decisions.
+**Small numbers.** 11 wrong closings in runs 1 and 2 and 8 in run 3, two models from one maker. "0 of 38" is still compatible with a true rate of up to about 9%. In the open check the questions are the same 25 decisions asked again, not new cases.
 
-**Written by its own judge.** The worlds, the answer key, the prompts and the code all come from the same author, an AI. The alerts are short and clean; real ones are not. The closer is told to close only when something explains the activity, which makes a missing note matter. A looser instruction could give weaker effects.
+**Written by its own judge.** The worlds, the answer key, the prompts and the code all come from the same author, an AI. The alerts are short and clean; real ones are not.
+
+**The first instructions pushed towards the result.** The closer was told not to close an alert that nothing explains, and the shift lead was asked for notes that make similar alerts faster. The third round takes both out. The family result held; "deleting the original changes nothing" fell from 0 of 10 changed to 3 of 7 in run 3. The new verdicts are also milder: "ask the owner" almost every time, often with a harmless guess as the reason.
+
+**Copies carry other things too.** In run 3 one note repeats three exceptions at once and another mixes svc-ledger with a finance workbook. Withdrawing them removes something true as well.
+
+**Corrections are the weak part.** In run 3 only 3 of 8 new look-ups found the correction. The recall works because the wrong notes are gone, not because the right one arrived.
 
 **The copies are traced through citations.** A note's parents are the notes cited in the decisions it was based on. If agents cite badly, copies are missed. In these runs every note that names an ended subject was traced, but that is a check by name, and it would not catch a copy that avoids the name.
 
-**The first idea was too simple.** The plan was to remove one memory. That worked in the pilot (9 of 10) and mostly failed in the first world (1 of 7), because copies had been made by then. The whole-family method was in the plan from the start, but it moved from a refinement to the main result.
+**The first idea was too simple.** The plan was to remove one memory. That worked in the pilot (9 of 10) and mostly failed in the first run (1 of 7), because copies had been made by then. The whole-family method was in the plan from the start, but it moved from a refinement to the main result.
 
 **Added after seeing results, and marked so:** the "only the family" test; the "cite, then replay" combination; the second world as a whole. The second world has a larger share of alerts with a verified record, the kind on which the methods differ, so its totals should not be compared directly with the first.
 
@@ -20,6 +26,10 @@
 
 **No temperature setting** is available this way, so each question was simply repeated.
 
-**Meko.** Local, open-source version only. Not used: promotion to collective memory, self-learning tools, Meko Cloud, its hosted Postgres. The two datapacks are kept apart by configuration, not by separate keys. No statement is made here about Meko's speed or search quality.
+**Meko.** Local, open-source version only; nothing here was run on Meko Cloud or its hosted Postgres. The desk and audit datapacks are kept apart by configuration, not by separate keys. No statement is made about Meko's speed or search quality.
 
-**Calls.** 384 of 400: 379 answers used, plus 5 set-up checks whose answers were not kept.
+**Runs 1 and 2 were recorded before the audit lived in Meko.** They were put back into Meko later from the record, without asking a model. Their searches were run again; 18 of 36 and 18 of 24 came back exactly the same, and for the others the recorded context was used. A test checks that what Meko now holds equals the first record. Run 3 was recorded in Meko directly.
+
+**One stop.** The recall of run 3 stopped halfway on an error of ours: a note that belonged to two families was withdrawn twice. No recalled alert had been asked again by then. The code was corrected and carried on from the steps already stored in Meko.
+
+**Calls.** 384 in the first two rounds, 231 in the third (of 260 allowed): 615 of 644.

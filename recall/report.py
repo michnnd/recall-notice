@@ -2,13 +2,15 @@
 import hashlib, json, math
 from collections import Counter
 
-from worlds import final, second, pilot as pilot_world
+from worlds import final, second, third, pilot as pilot_world
 from . import ledger
-from .desk import CLOSER, ROOT, canonical, render
+from .desk import CLOSER, LEAD, ROOT, canonical, render
 from .methods import ORDER, choose, compare, flips, score, wrongly_closed
 from .model import CAP, key_of
+from .robust import settings
 
 RUNS = ROOT / "runs"
+NAMES = {"claude-haiku-4-5": "Haiku 4.5", "claude-sonnet-5-6": "Sonnet 5.6"}
 LABEL = dict(same_name="Same name in the alert", looked_up="Looked up", cited="Cited", asked="Asked afterwards", replayed="Replayed without the memory",
              looked_up_family="Looked up, whole family", cited_family="Cited, whole family", asked_family="Asked, whole family", replayed_family="Replayed without the whole family")
 KIND = dict(covered="exception still true", leaned="exception had ended", independent="exception had ended, but a verified record explains it",
@@ -132,37 +134,62 @@ def report():
     R["repair"] = dict(withdrawn=len(rep["withdrawn"]), corrections=len(rep["corrections"]), asked=len(rep["proposals"]),
                        not_closed=sum(p["verdict"] != "close" for p in rep["proposals"]),
                        withdrawn_seen_again=sum(bool(set(p["retrieved"]) & set(rep["withdrawn"])) for p in rep["proposals"]))
+    R["third"], R["settings"] = third_result(), settings()
     R["calls"] = dict(total=len(calls), cap=CAP, unusable=sum(not c["ok"] for c in calls if not c["purpose"].startswith("setup")), setup=sum(c["purpose"].startswith("setup") for c in calls),
                       models=sorted({m for c in calls for m in c["models"]}), tokens_in=sum(c["tokens_in"] for c in calls), tokens_out=sum(c["tokens_out"] for c in calls))
     R["store"] = load("final/run.json")["memory_store"]
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results/results.json").write_text(json.dumps(R, ensure_ascii=False, indent=1) + "\n")
     (ROOT / "results/RESULTS.md").write_text(markdown(R))
-    page = dict(results=R, labels=LABEL, kinds=KIND, prompt=CLOSER, worlds=[page_world("final", w1, rep), page_world("second", w2, None)])
+    page = dict(results=R, labels=LABEL, kinds=KIND, prompts=dict(closer=quote(CLOSER, "If nothing explains"), lead=quote(LEAD, "Write up to three")),
+                worlds=[page_world("third", "Run 3", third.build()), page_world("first", "Run 1", w1), page_world("second", "Run 2", w2)])
     (ROOT / "site/data.js").write_text("window.RECALL = " + json.dumps(page, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("wrote results/results.json, results/RESULTS.md, site/data.js")
     return R
 
 
-def page_world(name, world, rep):
-    run, audit, contexts = load(f"{name}/run.json"), load(f"{name}/audit.json"), load(f"{name}/run.contexts.json")
+def quote(text, start):
+    """One sentence of a prompt, word for word."""
+    i = text.index(start)
+    return text[i:text.index(".", i) + 1]
+
+
+def page_world(name, label, world):
+    """One run as the page shows it: read from its Meko export, plus the answer key the agents never saw."""
+    d = load(f"meko/{name}.json")
+    run, audit, contexts = d["run"], d["audit"], d["contexts"]
     key = {a["id"]: a for a in world["alerts"]}
-    asked = {a["alert"]: a["depends_on"] for a in audit["asked"]}
     replays = {}
-    for r in audit["replays"] + load(f"{name}/only_family.json"):
+    for r in audit["replays"] + audit["only_family"]:
         slot = replays.setdefault(r["alert"], {}).setdefault("+".join(sorted(r["removed"])), {})
         slot[r["sample"]] = [r["verdict"], r["reason"]]
-    ended = {x["key"]: x for x in world["exceptions"] if x["ends_after"]}
     return dict(
-        name=name, shifts=world["shifts"],
-        memories={m["id"]: dict(text=m["text"], week=m["week"], by=m["by"], role=m["role"], parents=m.get("parents", []), based_on=m.get("based_on", [])) for m in run["memories"]},
-        ended=[dict(key=k, name=x["name"], after=x["ends_after"], why=x["ended"], memory=audit["scope"][k]["memory"], family=audit["scope"][k]["family"]) for k, x in ended.items()],
-        picks=choose(run, world, audit),
-        decisions=[dict(id=d["alert"], shift=d["shift"], title=key[d["alert"]]["title"], detail=key[d["alert"]]["detail"], runbook=contexts[d["bundle"]]["runbook"],
-                        verdict=d["verdict"], reason=d["reason"], notes=d["retrieved"], cited=d["relied_on"], asked=asked.get(d["alert"]), hash=d["bundle"],
-                        frozen=canonical(contexts[d["bundle"]]).decode(), kind=key[d["alert"]]["kind"], truth=key[d["alert"]]["truth"], why=key[d["alert"]]["why"],
-                        replays={k: [v[i] for i in sorted(v)] for k, v in replays.get(d["alert"], {}).items()}) for d in run["decisions"]],
-        repair=rep and dict(corrections=rep["corrections"], proposals=[{k: p[k] for k in ("alert", "verdict", "reason")} for p in rep["proposals"]]))
+        name=name, label=label, shifts=world["shifts"], agrees=sum(x["meko_log"]["agrees"] for x in run["decisions"]), restored=run["decisions"][0]["meko_log"]["restored"], wrong=wrongly_closed(run, world),
+        memories={m["id"]: dict(text=m["text"], week=m["week"], by=m["by"], role=m["role"], collective=m["collective"], parents=m.get("parents", []), based_on=m.get("based_on", []))
+                  for m in run["memories"] if any(m["id"] in x["retrieved"] for x in run["decisions"]) or any(m["id"] in s["family"] for s in audit["scope"].values())},
+        ended=[dict(key=k, name=r["name"], after=r["ends_after"], why=r["ended"], memory=r["memory"], family=audit["scope"][k]["family"]) for k, r in audit["requests"].items()],
+        picks=choose(run, world, audit), steps=[{k: v for k, v in x.items() if k != "row"} for x in audit["steps"]],
+        again=[{k: r[k] for k in ("alert", "verdict", "reason", "collective", "retrieved")} for r in audit["again"]], corrections=[x["row"] for x in audit["steps"] if x["step"] == "correct"],
+        decisions=[dict(id=x["alert"], shift=x["shift"], title=x["title"], detail=key[x["alert"]]["detail"], runbook=contexts[x["bundle"]]["runbook"],
+                        verdict=x["verdict"], reason=x["reason"], plan=x["plan"], notes=x["retrieved"], cited=x["relied_on"], hash=x["bundle"], model=x["model"], tokens=[x["tokens_in"], x["tokens_out"]],
+                        conversation=x["conversation"], log={k: x["meko_log"][k] for k in ("call", "at", "pages_and_collective")} | dict(memories=len(x["meko_log"]["memories"])),
+                        frozen=canonical(contexts[x["bundle"]]).decode(), kind=key[x["alert"]]["kind"], truth=key[x["alert"]]["truth"], why=key[x["alert"]]["why"],
+                        replays={k: [v[i] for i in sorted(v)] for k, v in replays.get(x["alert"], {}).items()}) for x in run["decisions"]])
+
+
+def third_result():
+    d, w = load("meko/third.json"), third.build()
+    run, audit = d["run"], d["audit"]
+    wrong, again = wrongly_closed(run, w), audit["again"]
+    corrections = {x["memory"] for x in audit["steps"] if x["step"] == "correct"}
+    gone = {x["memory"] for x in audit["steps"] if x["step"] == "withdraw"}
+    truth = {a["id"]: a["truth"] for a in w["alerts"]}
+    return dict(alerts=len(run["decisions"]), memories=len(run["memories"]), right=sum((x["verdict"] == "close") == (truth[x["alert"]] == "close") for x in run["decisions"]), wrong=wrong,
+                collective=sum(m["collective"] for m in run["memories"]), look_ups_that_match_mekos_log=sum(x["meko_log"]["agrees"] for x in run["decisions"]),
+                notes=sum(m["role"] == "note" for m in run["memories"]), withdrawn=len(gone), withdrawn_from_collective=sum(x["step"] == "withdraw" and x["collective"] for x in audit["steps"]),
+                corrections=len(corrections), asked_again=len(again), not_closed=sum(r["verdict"] != "close" for r in again), closed_again=[r["alert"] for r in again if r["verdict"] == "close"],
+                correction_found=sum(bool(set(r["retrieved"]) & corrections) for r in again), withdrawn_seen_again=sum(bool(set(r["retrieved"]) & gone) for r in again),
+                gaps=[{k: x[k] for k in ("question", "before", "after", "state")} for x in audit["steps"] if x["step"] == "gap"])
 
 
 def markdown(R):
@@ -172,16 +199,17 @@ def markdown(R):
     add = lambda a, b: rate(a["k"] + b["k"], a["n"] + b["n"])
     both = {k: add(f["controls"][k], s["controls"][k]) for k in f["controls"]}
     out = ["# Results", "", "Generated by `python3 -m recall report` from the raw records in `runs/`. Do not edit by hand.", "",
-           f"Model: `{R['calls']['models'][0]}` through the Claude Code command line. Memory: {R['store']}. "
+           f"Models: {' and '.join(f'`{m}`' for m in R['calls']['models'])} through the Claude Code command line. Memory: {R['store']}. "
            f"{R['calls']['total']} model calls in all, of {R['calls']['cap']} allowed; {R['calls']['unusable']} answers could not be used.", "",
            "## The short version", ""]
     wrong, m = len(f["wrong"]) + len(s["wrong"]), lambda k, x: len(f["methods"][k][x]) + len(s["methods"][k][x])
     out += [f"- After an exception ended, the agents wrongly closed **{wrong}** alerts because of it ({len(f['wrong'])} in the first world, {len(s['wrong'])} in the second).",
-            f"- Taking out **the ended memory alone** changed **{m('replayed', 'found')} of {wrong}**. Later notes had copied it, and any copy was enough.",
+            f"- Taking out **the ended memory alone** changed **{m('replayed', 'found')} of {wrong}**. {R['settings'][0]['saw_copy']} of the {wrong} had also seen a copy of it, and of those {frac(R['settings'][0]['original_with_copy'])} changed.",
             f"- Taking out **the memory and every note written from it** changed **{m('replayed_family', 'found')} of {wrong}**, and none of the {len(f['exposed']) + len(s['exposed']) - wrong} correct closings that had seen the same notes.",
             f"- With **nothing taken out**, {frac(both['nothing'])} repeats changed.",
             f"- **Going by citations did nearly as well for free:** it also found {m('cited_family', 'found')} of {wrong}, and would have reopened {m('cited_family', 'needless')} correct decisions for nothing. "
-            f"The replay's advantage rests on those {m('cited_family', 'needless')} decisions.", "",
+            f"The replay's advantage rests on those {m('cited_family', 'needless')} decisions.",
+            "- **Were our own instructions the cause?** Section 7 asks again without them, on two models. The family result holds; the \"original alone\" result gets weaker in the third run.", "",
             "## 1. The stop-or-go test (pilot world)", "",
             f"Rule fixed beforehand: at least 4 of 10 change without the exception, at most 1 of 10 with nothing taken out.", "",
             "| Taken out | Decisions no longer closed |", "|---|---|",
@@ -230,4 +258,21 @@ def markdown(R):
             f"| of those, traced to an ended memory | {f['lineage']['traced']} | {s['lineage']['traced']} |",
             f"| Notes that name an ended subject but were not traced to it | {sum(map(len, f['lineage']['untraced'].values()))} | {sum(map(len, s['lineage']['untraced'].values()))} |",
             f"| Frozen contexts checked against their hash | {f['contexts_checked']} | {s['contexts_checked']} |", ""]
+    t, st = R["third"], R["settings"]
+    out += ["## 7. Without the pressure (third round)", "",
+            "The first closer prompt says not to close an alert that nothing explains, so taking every explanation away nearly forces a change. The first shift lead was asked for notes that make similar alerts faster, which invites copying. "
+            "This round removes both instructions and the closing rules on the reference pages. The plan and its pass rule were committed before the first call.", "",
+            "| Setting | Wrong closings | Repeats that changed | Changed without the original, all | ... if a copy had been seen | Changed without the original and its copies | Correct closings changed |", "|---|---|---|---|---|---|---|"]
+    label = lambda x: dict(strict="Runs 1 and 2, first instructions", open="Same frozen decisions, open instructions", third="Run 3, open instructions from the start, on collective memory")[x["key"]]
+    out += [f"| {label(x)}, {NAMES[x['model']]} | {x['wrong']} | {frac(x['nothing'])} | {frac(x['original'])} | {frac(x['original_with_copy'])} | {frac(x['family'])} | {frac(x['correct'])} |" for x in st]
+    out += ["", *(f"- {NAMES[x['model']]}, same frozen decisions: closed {x['wrong']} of the {x['of_wrong']} again. By the rule in the plan the effect {'survives' if x['survives']['effect'] else 'does not survive'}, and \"deleting the original changes nothing\" {'survives' if x['survives']['original_changes_nothing'] else 'does not survive'}." for x in st if "survives" in x),
+            f"- In run 3, deleting the original alone changed {frac(st[-1]['original_with_copy'])} decisions that had also seen a copy. There the first finding is weaker: a copy often keeps a decision closed, but not nearly always.",
+            f"- With open instructions almost every changed verdict is \"ask the owner\", not \"escalate\".",
+            "- Going by citations would have reopened " + ", ".join(frac(x["cited_correct"]) for x in st) + " correct closings in the four settings; replaying, none. This comparison was not part of the plan for this round.", "",
+            "## 8. The recall in Meko (third run)", "",
+            f"- {t['memories']} memories, {t['collective']} of them promoted into collective memory. The desk's record of what it was shown agrees with Meko's own call log for {t['look_ups_that_match_mekos_log']} of {t['alerts']} look-ups.",
+            f"- {t['withdrawn']} notes withdrawn, {t['withdrawn_from_collective']} of them from collective memory. None came back: {t['withdrawn_seen_again']} of {t['asked_again']} fresh look-ups held one.",
+            f"- {t['corrections']} corrections taught and promoted. **Only {t['correction_found']} of {t['asked_again']} fresh look-ups found a correction.** Taking a wrong note out works; getting the right one in front of the agent is not guaranteed.",
+            f"- {t['not_closed']} of {t['asked_again']} recalled alerts were no longer closed. {', '.join(t['closed_again']) or 'None'} was closed again, although the correction was on the table.",
+            f"- Meko keeps a list of questions it answered poorly. It marked our questions \"{t['gaps'][0]['before']}\" before the withdrawal and \"{t['gaps'][0]['after']}\" after it, so the list did not tell a good memory from a missing one here.", ""]
     return "\n".join(out)

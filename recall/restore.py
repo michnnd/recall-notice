@@ -21,12 +21,15 @@ def recorded(name, style):
         folder = dict(first="final", second="second")[name]
         run, contexts = load(f"{folder}/run.json"), load(f"{folder}/run.contexts.json")
         fixed = load(f"{folder}/repair.json") if (RUNS / folder / "repair.json").exists() else dict(proposals=[], corrections=[])
-        again, rows = [dict(p, shown=p["retrieved"]) for p in fixed["proposals"]], fixed["corrections"]
+        again, rows = fixed["proposals"], fixed["corrections"]
     desk = {d["alert"]: contexts[d["bundle"]] for d in run["decisions"]}
     mem = {m["id"]: {k: m[k] for k in ("id", "week", "by", "text")} for m in [*run["memories"], *rows]}
     after = {}
     for r in again:
-        b = dict(desk[r["alert"]], memories=[mem[i] for i in r.get("shown") or r["retrieved"]])
+        b = dict(desk[r["alert"]], memories=[mem[i] for i in r["retrieved"]])
+        if "question" in r:  # the search after the recall may have found other pages, or none
+            pages = r["question"].split("## Runbook pages\n")[1].split("\n## Shared memory notes")[0].strip()
+            b["runbook"] = [pages] if pages else []
         if key_of(STYLES[style]["closer"], render(b)) != r["key"]:
             raise RuntimeError(f"{r['alert']}: the look-up after the recall cannot be rebuilt from the record")
         after[r["alert"]] = b

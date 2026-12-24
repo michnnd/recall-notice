@@ -41,14 +41,22 @@ def explain(run, audit, alert):
     d = next((x for x in run["decisions"] if x["alert"] == alert), None)
     if not d:
         return f"No decision {alert} in this run."
-    log, out = d["meko_log"], [f"{alert}  {d['title']}", f"Meko conversation {d['conversation']}", "",
+    log = d["meko_log"]
+    out = [f"{alert}  {d['title']}", f"Meko conversation {d['conversation']}", "",
                                "1. ASKED", *("   " + x for x in d["asked"].splitlines()[1:]), "",
                                f"2. CAME BACK   Meko call {log['call']}, context_search by {log['agent']}: {log['pages_and_collective']} from the knowledge base, {len(log['memories'])} memories"]
     out += [f"   [{i}]{' cited' if i in d['relied_on'] else '      '}  {mem[i]['text']}  ({mem[i]['by']}{', collective memory' if i in d['collective'] else ''})" for i in d["retrieved"]]
     out += ["", "3. CONCLUDED", f"   {SAY[d['verdict']]}: {d['reason']}", *(f"   next: {p}" for p in d["plan"]), f"   {d['model']}, {d['tokens_in']} tokens in, {d['tokens_out']} out, call {d['call']}", "", "4. WHAT CARRIED IT"]
     reps = [r for r in audit["replays"] if r["alert"] == alert]
     for r in reps:
-        out.append(f"   without {', '.join(r['removed']) or 'nothing'}: {SAY[r['verdict']]}")
+        gone = r["removed"]
+        family = next((s for s in audit["scope"].values() if set(gone) and set(gone) <= set(s["family"])), None)
+        what = f"without {', '.join(gone) or 'nothing'}"
+        if family and gone == [family["memory"]]:
+            what += " (the original)"
+        elif family and r["condition"] == "without_family":
+            what += " (the original and its copies)" if family["memory"] in gone else " (copies)"
+        out.append(f"   {what}: {SAY[r['verdict']]}")
     return "\n".join(out + ([] if reps else ["   not replayed"]))
 
 
